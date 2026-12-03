@@ -60,16 +60,20 @@ function onOpen() {
 }
 
 .act {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
+  flex-direction: row;
   align-items: center;
-  gap: 1px;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  box-shadow: none;
+  gap: 6px;
+  width: auto;
+  height: 40px;
+  min-height: 40px;
+  padding: 3px 10px 3px 4px;
+  border: 2px solid rgba(238, 192, 108, 0.65);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(46, 28, 14, 0.82) 0%, rgba(24, 14, 6, 0.88) 100%);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 242, 204, 0.28);
 }
 
 .face {
@@ -78,16 +82,16 @@ function onOpen() {
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 2px solid #f4ead2;
+  border: 2px solid #f6e8c8;
   border-radius: 50%;
   box-shadow:
-    0 0 0 2px #4a3422,
+    0 0 0 2px #382110,
     inset 0 0 0 1px rgba(255, 255, 255, 0.65);
 }
 
 .face svg {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
   display: block;
 }
 
@@ -103,11 +107,12 @@ function onOpen() {
 }
 
 .clock {
-  color: #fff6e0;
+  color: #ffe8a6;
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 900;
   line-height: 1;
-  text-shadow: 0 1px 0 #1a1208;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px #120a04;
 }
 </style>

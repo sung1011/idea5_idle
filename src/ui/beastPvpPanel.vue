@@ -237,7 +237,14 @@ onUnmounted(() => {
 .beast-head {
   display: flex;
   gap: 10px;
-  align-items: flex-start;
+  align-items: center;
+  padding: 10px 12px;
+  border: 2px solid rgba(72, 34, 14, 0.72);
+  border-radius: 14px;
+  background: var(--parchment-face);
+  box-shadow:
+    0 3px 0 var(--stroke-deep),
+    inset 0 1.5px 0 rgba(255, 253, 242, 0.85);
 }
 .auto {
   margin-left: auto;
@@ -250,15 +257,24 @@ onUnmounted(() => {
   animation: flash 280ms ease;
 }
 .mark {
+  flex: 0 0 48px;
   width: 48px;
   height: 48px;
-  color: var(--ink);
+  padding: 7px;
+  border: 2px solid #42140c;
+  border-radius: 13px;
+  background: radial-gradient(circle at 50% 32%, #cc3a28 0%, #72160e 100%);
+  color: #fff0cc;
+  box-shadow:
+    0 2.5px 0 #2e0a04,
+    inset 0 1px 0 rgba(255, 208, 180, 0.5);
 }
 .beast-head h3,
 .board h3,
 .recent h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: 17px;
+  letter-spacing: 0.04em;
 }
 .beast-head p,
 .meta,
@@ -274,10 +290,11 @@ onUnmounted(() => {
 .tele-bar {
   position: relative;
   overflow: hidden;
-  height: 14px;
+  height: 16px;
   border-radius: 999px;
-  background: var(--bar-track);
+  background: linear-gradient(180deg, #2d180c 0%, #482814 100%);
   border: 2px solid var(--gold);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.48);
 }
 .hp-fill,
 .stam-fill,
@@ -285,7 +302,7 @@ onUnmounted(() => {
 .tele-bar i {
   display: block;
   height: 100%;
-  background: var(--danger);
+  background: var(--bar-sheen), linear-gradient(90deg, #ff7458 0%, #d83226 60%, #9e1812 100%);
 }
 .stam-fill {
   background: var(--copper);

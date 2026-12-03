@@ -628,24 +628,29 @@ function confirmPick() {
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  min-height: 32px;
+  min-height: 36px;
   margin: 0;
-  padding: 4px 18px 4px 12px;
-  border: var(--border) solid var(--gold);
+  padding: 6px 18px 6px 14px;
+  border: var(--border) solid var(--stroke);
   border-radius: var(--radius-card);
-  background-color: var(--plate);
-  background-image: var(--paper-grain), var(--wood-face);
+  background:
+    var(--paper-grain),
+    linear-gradient(90deg, #7c2418 0%, #9a3820 50%, #6c1e14 100%);
   background-blend-mode: multiply, normal;
-  box-shadow: 0 2px 0 var(--gold-deep);
-  font-size: 13px;
-  font-weight: 700;
+  color: #fff6e2;
+  text-shadow: 0 1px 2px #260a06;
+  box-shadow:
+    0 3px 0 var(--stroke-deep),
+    inset 0 1.5px 0 rgba(255, 222, 168, 0.45);
+  font-size: 14px;
+  font-weight: 800;
 }
 
 .banner-jade b {
   font-family: var(--font-mono);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
-  color: var(--copper);
+  color: #ffd86b;
 }
 
 .banner-dot {
@@ -673,10 +678,11 @@ function confirmPick() {
   align-items: baseline;
   gap: 4px;
   margin: 0;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border: 2px solid var(--gold-deep);
   border-radius: 999px;
-  background: var(--slot);
+  background: linear-gradient(180deg, #fffaf0 0%, var(--slot) 100%);
+  box-shadow: 0 1.5px 0 rgba(42, 22, 8, 0.25), inset 0 1px 0 #fff;
   font-size: 12px;
   font-weight: 700;
 }
@@ -743,9 +749,9 @@ function confirmPick() {
   gap: 4px;
   margin: 0;
   padding: 2px 8px;
-  border: 2px solid var(--line, #c8b48a);
+  border: 1.5px solid rgba(112, 70, 28, 0.55);
   border-radius: 999px;
-  background: var(--paper, #fffaf0);
+  background: rgba(255, 250, 238, 0.78);
   font-size: 12px;
   font-weight: 700;
 }
@@ -762,13 +768,14 @@ function confirmPick() {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px;
+  padding: 11px;
   overflow: visible;
+  background-image: var(--parchment-face);
 }
 
 .card.bounty {
-  border: 2px solid #c8962e;
-  box-shadow: inset 0 0 0 1px #f6e2a2, 0 2px 0 #8a6420;
+  border: 2.5px solid #c8962e;
+  box-shadow: inset 0 0 0 1.5px #f6e2a2, 0 3px 0 #8a6420;
 }
 
 .bounty-mark {
@@ -837,9 +844,9 @@ function confirmPick() {
 .card header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 6px 10px;
+  gap: 6px;
 }
 
 .card header :deep(.act.minor) {
@@ -848,17 +855,18 @@ function confirmPick() {
 
 .titles {
   display: flex;
-  flex: 1;
+  flex: 1 1 100%;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 
 .kind {
   font-family: var(--font-display);
-  font-size: 14px;
-  letter-spacing: 0.12em;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
 }
 
 .meters {
@@ -884,9 +892,10 @@ function confirmPick() {
 
 .dig-bar {
   flex: 1 1 auto;
-  height: 7px;
+  height: 8px;
   border-radius: 99px;
-  background: rgba(90, 58, 20, 0.18);
+  border: 1px solid rgba(72, 42, 16, 0.45);
+  background: rgba(58, 34, 12, 0.28);
   overflow: hidden;
 }
 
@@ -914,13 +923,15 @@ function confirmPick() {
 
 .tags i {
   font-style: normal;
-  padding: 1px 8px;
-  border: 2px solid var(--gold-deep);
+  padding: 1px 7px;
+  border: 1.5px solid var(--gold-deep);
   border-radius: 999px;
   background: var(--slot);
   color: var(--ink);
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 700;
   line-height: 1.25;
+  white-space: nowrap;
 }
 
 .weak {

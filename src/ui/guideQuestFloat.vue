@@ -87,14 +87,16 @@ function claim() {
   position: absolute;
   left: 8px;
   z-index: var(--z-quest);
-  width: min(210px, calc(100% - 90px));
+  width: min(218px, calc(100% - 88px));
   overflow: hidden;
-  color: #fff6e0;
-  background: rgba(18, 48, 24, 0.88);
-  border: 2px solid #e2ae62;
-  border-radius: 8px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(4px);
+  color: #fff8e6;
+  background: linear-gradient(180deg, rgba(16, 48, 26, 0.94) 0%, rgba(10, 32, 18, 0.96) 100%);
+  border: 2px solid #eab85c;
+  border-radius: 12px;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 240, 190, 0.35);
+  backdrop-filter: blur(6px);
 }
 
 .row {
@@ -111,10 +113,13 @@ function claim() {
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 6px;
+  border: 1.5px solid #5c3408;
+  border-radius: 8px;
   background: var(--accent-face);
-  color: #4a2c0a;
-  font-size: 11px;
+  box-shadow: 0 2px 0 #3e2104, inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  color: #3a1e04;
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-weight: 900;
 }
 

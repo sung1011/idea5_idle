@@ -540,21 +540,28 @@ function plotAria(plot: HerbPlot, spot: ReturnType<typeof herbPlotSpot>): string
 
 .map {
   position: relative;
+  padding: 6px;
+  border: 2px solid rgba(48, 28, 12, 0.62);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(22, 48, 20, 0.52) 0%, rgba(36, 22, 10, 0.45) 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.36),
+    0 1px 0 rgba(255, 248, 224, 0.5);
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 3px;
+  gap: 4px;
 }
 
 .clash-layer {
   position: absolute;
-  inset: 0;
+  inset: 6px;
   z-index: 6;
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 3px;
+  gap: 4px;
   pointer-events: none;
 }
 
@@ -711,28 +718,43 @@ function plotAria(plot: HerbPlot, spot: ReturnType<typeof herbPlotSpot>): string
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
+  min-height: 50px;
   padding: 2px;
   overflow: hidden;
-  border-width: 2px;
+  border: 1.5px solid #1e4618;
+  border-radius: 9px;
+  background: radial-gradient(circle at 50% 34%, #6ac048 0%, #3d882a 66%, #2a621c 100%);
+  color: #f4ffe8;
+  text-shadow: 0 1px 1px #14320c;
+  box-shadow:
+    0 2px 0 #163810,
+    inset 0 1px 0 rgba(224, 255, 186, 0.48);
   font-size: 11px;
+  font-weight: 800;
   line-height: 1.1;
 }
 
 .cell.revealed {
-  background: #f3ffe8;
+  border-color: #7c6438;
+  background: linear-gradient(180deg, #faf6e4 0%, #e4d8ab 100%);
+  color: var(--ink);
+  text-shadow: none;
+  box-shadow:
+    0 2px 0 #5c4620,
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 .cell.cleared {
-  opacity: 0.55;
+  opacity: 0.52;
 }
 
 .cell.mine {
-  border-color: var(--moss-deep);
+  border-color: #ffe26a;
+  box-shadow: 0 0 0 2px #299623, 0 2px 0 #163810;
 }
 
 .cell.spot {
-  border-color: #a33b32;
+  border-color: #c83228;
 }
 
 .foe {

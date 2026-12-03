@@ -996,6 +996,13 @@ function timedLine(enc: Encounter) {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding: 8px 10px;
+  border: 2px solid rgba(56, 33, 16, 0.58);
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(64, 36, 14, 0.24), rgba(44, 24, 8, 0.16));
+  box-shadow:
+    inset 0 2px 5px rgba(32, 16, 4, 0.22),
+    0 1px 0 rgba(255, 248, 228, 0.55);
 }
 
 .chapter-line {
@@ -1008,8 +1015,11 @@ function timedLine(enc: Encounter) {
 .chapter {
   margin: 0;
   font-family: var(--font-display);
+  font-size: 17px;
   font-weight: 400;
   letter-spacing: 0.08em;
+  color: #341c08;
+  text-shadow: 0 1px 0 rgba(255, 248, 224, 0.72);
 }
 
 .loot-bar {
@@ -1018,8 +1028,10 @@ function timedLine(enc: Encounter) {
   overflow: hidden;
   border: 2px solid var(--gold-deep);
   border-radius: var(--radius-pill);
-  background: var(--bar-track-face);
-  box-shadow: inset 0 1px 2px rgba(106, 66, 24, 0.16);
+  background: linear-gradient(180deg, #2d1b0e 0%, #462b16 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.48),
+    0 1px 0 rgba(255, 246, 218, 0.45);
 }
 
 .loot-bar .fill {
@@ -1029,7 +1041,7 @@ function timedLine(enc: Encounter) {
 }
 
 .loot-bar.ready .fill {
-  background: var(--bar-sheen), linear-gradient(90deg, #e67a12, #c0392b);
+  background: var(--bar-sheen), linear-gradient(90deg, #ff9428, #d63222);
 }
 
 .loot-bar span {
@@ -1040,21 +1052,24 @@ function timedLine(enc: Encounter) {
   justify-content: center;
   font-family: var(--font-mono);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--ink);
-  text-shadow: 0 1px 0 #fff8e0;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #fff8ea;
+  text-shadow:
+    0 1px 2px #1a0d04,
+    0 0 4px rgba(26, 13, 4, 0.85);
 }
 
 .label {
-  font-family: var(--font-mono);
-  color: var(--copper);
+  font-family: var(--font-body);
+  font-weight: 800;
+  color: #5c2c0c;
 }
 
 .timed {
   margin: 0;
   font-family: var(--font-mono);
-  font-weight: 700;
+  font-weight: 800;
   color: #c0392b;
 }
 
@@ -1151,8 +1166,13 @@ function timedLine(enc: Encounter) {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px;
+  padding: 11px;
   overflow: visible;
+  background-image: var(--parchment-face);
+  box-shadow:
+    0 4px 0 var(--stroke-deep),
+    0 6px 14px rgba(42, 22, 6, 0.24),
+    inset 0 1.5px 0 rgba(255, 253, 244, 0.85);
 }
 
 .card.compact {
@@ -1163,58 +1183,74 @@ function timedLine(enc: Encounter) {
 .card header {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+}
+
+.card header .sprite-encounter {
+  width: 58px;
+  height: 76px;
+  padding: 2px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(98, 56, 20, 0.38);
+  background-color: rgba(232, 194, 134, 0.36);
+  box-shadow:
+    inset 0 2px 4px rgba(52, 28, 8, 0.18),
+    0 1px 0 rgba(255, 252, 240, 0.72);
 }
 
 .titles {
   display: flex;
   flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
   min-width: 0;
 }
 
 .kind {
   font-family: var(--font-display);
-  font-size: 14px;
-  letter-spacing: 0.12em;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: #3a1e08;
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 4px;
-  margin-left: auto;
-  margin-right: 30px;
+  margin-right: 4px;
 }
 
 .tags i {
   font-style: normal;
-  padding: 1px 8px;
-  border: 2px solid var(--gold-deep);
+  padding: 1px 7px;
+  border: 1.5px solid var(--gold-deep);
   border-radius: 999px;
   background: var(--slot);
   color: var(--ink);
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 700;
   line-height: 1.25;
+  white-space: nowrap;
 }
 
 .qmark {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 1;
+  top: 7px;
+  right: 7px;
+  z-index: 2;
   min-width: 22px;
   padding: 1px 7px;
   border: 2px solid currentColor;
   border-radius: 999px;
   background: var(--plate);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  box-shadow: 0 1.5px 0 rgba(36, 20, 8, 0.25);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
   text-align: center;
 }
 

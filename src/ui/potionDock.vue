@@ -290,20 +290,25 @@ onUnmounted(() => {
   position: relative;
   flex: 0 0 auto;
   margin: 10px 0 0;
-  padding: 8px 8px 6px;
+  padding: 8px;
   border: 3px solid var(--stroke);
   border-radius: 16px;
-  background: var(--wood-face);
+  background:
+    var(--wood-grain),
+    linear-gradient(180deg, #6e4120 0%, #442610 100%);
   background-blend-mode: multiply, normal;
-  box-shadow: 0 3px 0 var(--stroke), inset 0 1px 0 rgba(255, 248, 230, 0.35);
+  box-shadow:
+    0 3px 0 var(--stroke-deep),
+    inset 0 1.5px 0 rgba(255, 228, 178, 0.32),
+    inset 0 -2px 4px rgba(18, 8, 2, 0.45);
 }
 
 .potion-row {
   display: flex;
   align-items: stretch;
-  min-height: 78px;
+  min-height: 74px;
   min-width: 0;
-  gap: 6px;
+  gap: 7px;
 }
 
 .potion-slot {
@@ -311,25 +316,27 @@ onUnmounted(() => {
   overflow: visible;
   flex: 1;
   min-width: 0;
-  min-height: 78px;
+  min-height: 74px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
   padding: 8px 4px 16px;
-  border: 3px solid var(--stroke);
-  border-radius: 18px;
-  background: var(--wood-face);
+  border: 2.5px solid var(--stroke);
+  border-radius: 14px;
+  background: var(--parchment-face);
   background-blend-mode: multiply, normal;
-  box-shadow: inset 0 1px 0 rgba(255, 248, 230, 0.45), 0 3px 0 var(--stroke);
-  color: #5c3a16;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 252, 240, 0.8),
+    0 3px 0 var(--stroke-deep);
+  color: #4a2a0e;
   transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
 
 .potion-slot:active:not(:has(.potion-help:active)) {
   transform: translateY(3px);
-  box-shadow: inset 0 2px 3px rgba(58, 36, 16, 0.18), 0 1px 0 var(--stroke);
+  box-shadow: inset 0 2px 3px rgba(58, 36, 16, 0.22), 0 1px 0 var(--stroke);
 }
 
 .potion-slot.pressed::after {
@@ -343,9 +350,9 @@ onUnmounted(() => {
 }
 
 .potion-slot.empty {
-  border-style: dashed;
-  border-color: rgba(58, 36, 20, 0.45);
-  background: rgba(90, 52, 24, 0.12);
+  border: 2px dashed rgba(244, 204, 138, 0.36);
+  background: radial-gradient(circle at 50% 45%, rgba(32, 16, 6, 0.38) 0%, rgba(18, 8, 2, 0.58) 100%);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.48);
 }
 
 .potion-slot.dry {
@@ -367,11 +374,33 @@ onUnmounted(() => {
 }
 
 .potion-vacant {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: rgba(255, 244, 220, 0.08);
-  box-shadow: inset 0 0 0 1.5px rgba(226, 163, 26, 0.28);
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 240, 204, 0.08);
+  box-shadow: inset 0 0 0 1.5px rgba(244, 204, 138, 0.32);
+}
+
+.potion-vacant::before,
+.potion-vacant::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: rgba(244, 204, 138, 0.42);
+  border-radius: 99px;
+  transform: translate(-50%, -50%);
+}
+
+.potion-vacant::before {
+  width: 12px;
+  height: 2px;
+}
+
+.potion-vacant::after {
+  width: 2px;
+  height: 12px;
 }
 
 .potion-slot .potion-help {

@@ -704,7 +704,8 @@ onUnmounted(() => {
   align-items: flex-end;
   justify-content: center;
   padding: 12px 12px calc(72px + env(safe-area-inset-bottom, 0px));
-  background: rgba(8, 28, 14, 0.45);
+  background: rgba(8, 24, 12, 0.56);
+  backdrop-filter: blur(2.5px);
 }
 
 .camp-mask.passing {
@@ -722,22 +723,24 @@ onUnmounted(() => {
   width: min(440px, 100%);
   max-height: min(78vh, 680px);
   overflow: hidden;
-  padding: 8px 12px 12px;
-  border: 4px solid #6b3a16;
-  border-radius: 18px;
+  padding: 10px 12px 12px;
+  border: 3.5px solid var(--stroke);
+  border-radius: 20px;
   background:
     var(--wood-grain),
-    linear-gradient(180deg, #f0c98a 0%, #d59a48 46%, #b4742c 100%);
+    linear-gradient(180deg, #f6d8a2 0%, #dfa654 48%, #ba782e 100%);
+  background-blend-mode: multiply, normal;
   box-shadow:
-    inset 0 2px 0 rgba(255, 236, 190, 0.55),
-    0 8px 0 rgba(70, 36, 10, 0.28);
+    inset 0 2px 0 rgba(255, 248, 224, 0.72),
+    0 6px 0 var(--stroke-deep),
+    0 16px 32px rgba(0, 0, 0, 0.48);
   color: var(--ink);
 }
 
 .camp-codex,
 .camp-help {
   position: absolute;
-  top: 6px;
+  top: 7px;
   z-index: 3;
   flex: 0 0 32px;
   width: 32px;
@@ -746,13 +749,13 @@ onUnmounted(() => {
   min-height: 32px;
   padding: 0;
   border-radius: 50%;
-  border: 2px solid #6b3a16;
-  background: linear-gradient(#fff4d4, #e7c27a);
-  color: #5a3a10;
-  font-size: 16px;
+  border: 2px solid var(--stroke);
+  background: var(--plaque-face);
+  color: #4a2c0c;
+  font-size: 15px;
   font-weight: 900;
   line-height: 1;
-  box-shadow: 0 3px 0 #8a5a24;
+  box-shadow: 0 2.5px 0 var(--stroke-deep), inset 0 1px 0 rgba(255, 252, 236, 0.8);
 }
 
 .camp-codex {
@@ -761,12 +764,12 @@ onUnmounted(() => {
 
 .camp-help {
   right: 48px;
-  font-size: 18px;
+  font-size: 17px;
 }
 
 .close {
   position: absolute;
-  top: 6px;
+  top: 7px;
   right: 8px;
   z-index: 3;
   flex: 0 0 32px;
@@ -778,9 +781,9 @@ onUnmounted(() => {
   border-radius: 50%;
   line-height: 1;
   color: #fff8f4;
-  border-color: #8d241c;
-  background: linear-gradient(#e85a4c, #c43228);
-  box-shadow: 0 3px 0 #7a1c16;
+  border: 2px solid #631610;
+  background: linear-gradient(180deg, #f26454, #c43228);
+  box-shadow: 0 2.5px 0 #5a120c, inset 0 1px 0 rgba(255, 220, 210, 0.55);
 }
 
 .close svg {
@@ -796,30 +799,33 @@ onUnmounted(() => {
   align-items: center;
   min-height: 32px;
   padding: 0 120px 0 4px;
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 }
 
 h2 {
   margin: 0;
   min-width: 0;
   overflow: hidden;
-  font-size: 16px;
-  font-weight: 900;
-  letter-spacing: 0.02em;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
   line-height: 1.2;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: #3a2208;
-  text-shadow: 0 1px 0 rgba(255, 236, 190, 0.65);
+  color: #341c08;
+  text-shadow: 0 1px 0 rgba(255, 246, 214, 0.78);
 }
 
 .board {
   flex: 1 1 auto;
   min-height: 0;
   padding: 8px;
-  border-radius: 12px;
-  background: rgba(62, 32, 12, 0.28);
-  box-shadow: inset 0 2px 6px rgba(40, 18, 6, 0.28);
+  border: 2px solid rgba(56, 33, 16, 0.52);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(52, 28, 10, 0.42), rgba(76, 42, 16, 0.32));
+  box-shadow:
+    inset 0 3px 8px rgba(28, 12, 4, 0.38),
+    0 1px 0 rgba(255, 244, 214, 0.45);
 }
 
 .list {
@@ -840,18 +846,26 @@ h2 {
   min-height: 112px;
   padding: 18px 4px 8px;
   overflow: hidden;
-  border-radius: 10px;
-  background: rgba(90, 48, 16, 0.16);
+  border: 1.5px solid rgba(72, 40, 14, 0.62);
+  border-radius: 11px;
+  background: linear-gradient(180deg, rgba(254, 244, 220, 0.9), rgba(232, 200, 148, 0.82));
+  box-shadow:
+    0 2px 0 rgba(48, 24, 8, 0.35),
+    inset 0 1px 0 rgba(255, 252, 240, 0.8);
   touch-action: none;
 }
 
 .row.dim,
 .row.queue-dim {
-  opacity: 0.5;
+  opacity: 0.55;
 }
 
 .row.queue-ready {
-  background: rgba(255, 236, 160, 0.42);
+  border-color: #2c8624;
+  background: linear-gradient(180deg, #fff9d8 0%, #f4dc8a 100%);
+  box-shadow:
+    0 2px 0 rgba(34, 88, 24, 0.42),
+    inset 0 1px 0 rgba(255, 255, 246, 0.9);
 }
 
 .row.queue-slide,

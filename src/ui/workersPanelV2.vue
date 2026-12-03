@@ -194,9 +194,7 @@ function startDispatchFly(stationId: StationId, worker: Worker) {
   window.clearTimeout(dispatchFlyTimer)
   dispatchFlyTimer = window.setTimeout(() => {
     dispatchFly.value = null
-    const next = { ...holdProgress.value }
-    delete next[stationId]
-    holdProgress.value = next
+    holdProgress.value = {}
   }, 450)
 }
 
@@ -576,6 +574,7 @@ onUnmounted(() => {
             <StationTips :station-id="board.stationId" />
             <div class="station-rail">
               <div class="station-name">
+                <i class="sprite sprite-station" :class="board.stationId" aria-hidden="true" />
                 <UiIcon :name="board.stationId" />
                 <b>{{ board.label }}</b>
               </div>
@@ -1037,20 +1036,30 @@ onUnmounted(() => {
 
 .station {
   position: relative;
-
   display: flex;
   align-items: stretch;
   min-height: var(--workshop-rail-row-min);
   min-width: 0;
-  border: 2px solid var(--gold);
-  border-radius: 8px;
+  border: 2.5px solid var(--stroke);
+  border-radius: 12px;
   background: var(--wood-face);
-  box-shadow: 0 2px 0 var(--gold-deep);
+  background-blend-mode: multiply, normal;
+  box-shadow:
+    0 3px 0 var(--stroke-deep),
+    0 6px 14px rgba(10, 26, 14, 0.32),
+    inset 0 1.5px 0 rgba(255, 250, 234, 0.58);
+}
+
+.station::before {
+  background: var(--bone-tl) left 2px top 2px / 11px 11px no-repeat;
 }
 
 .station.auto {
-  border-color: #3dcc4a;
-  box-shadow: 0 0 0 1px #146b28, 0 2px 0 #0e5a1e;
+  border-color: #36c444;
+  box-shadow:
+    0 0 0 1.5px #146b28,
+    0 3px 0 #0e5a1e,
+    0 6px 14px rgba(20, 90, 34, 0.32);
 }
 
 .round-badge {
@@ -1058,24 +1067,31 @@ onUnmounted(() => {
   top: 2px;
   right: 2px;
   z-index: 3;
-  min-width: 40px;
-  min-height: 28px;
+  min-width: 38px;
+  min-height: 26px;
   margin: 0;
-  padding: 0 6px;
-  border: 1px solid #3a1c0c;
-  border-radius: 6px;
-  background: #6a3218;
-  color: #fff4d8;
+  padding: 0 7px;
+  border: 1.5px solid #2e1608;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #7c3d1e 0%, #4e220e 100%);
+  box-shadow:
+    0 2px 0 #281106,
+    inset 0 1px 0 rgba(255, 236, 198, 0.35);
+  color: #fff6e0;
+  font-family: var(--font-mono);
   font-size: 16px;
-  font-weight: 800;
-  line-height: 26px;
+  font-weight: 900;
+  line-height: 24px;
   cursor: pointer;
 }
 
 .round-badge.auto {
-  border-color: #146b28;
-  background: #1f8a32;
-  color: #f4ffe8;
+  border-color: #125820;
+  background: linear-gradient(180deg, #3ac44c 0%, #1c7e2c 100%);
+  box-shadow:
+    0 2px 0 #0e4a18,
+    inset 0 1px 0 rgba(224, 255, 206, 0.55);
+  color: #f6ffec;
 }
 
 .round-bubble {
@@ -1089,7 +1105,7 @@ onUnmounted(() => {
   border: 2px solid var(--gold-deep);
   border-radius: 10px;
   background: var(--wood-face);
-  box-shadow: 0 4px 0 var(--shadow);
+  box-shadow: 0 4px 0 var(--shadow), 0 8px 20px rgba(0, 0, 0, 0.35);
   color: var(--ink);
 }
 
@@ -1164,18 +1180,19 @@ onUnmounted(() => {
 
 .station.locked {
   filter: grayscale(0.85);
-  opacity: 0.48;
+  opacity: 0.52;
 }
 
 .station .notice {
   position: absolute;
-  top: 6px;
-  right: 42px;
+  top: 5px;
+  right: 43px;
+  z-index: 4;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--danger);
-  box-shadow: 0 0 0 2px var(--wood-face);
+  box-shadow: 0 0 0 2px #faebd0;
   pointer-events: none;
 }
 
@@ -1197,12 +1214,42 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
   padding: 3px 1px;
   border-radius: 4px;
-  background: linear-gradient(180deg, #6a3218, #4a2214);
-  color: #fff4d8;
+  background: linear-gradient(180deg, #6e361a 0%, #442010 100%);
+  border-right: 2px solid rgba(56, 33, 16, 0.65);
+  box-shadow: inset -1px 0 0 rgba(255, 226, 166, 0.25);
+  color: #fff6e2;
+}
+
+[data-station-card='herbalism'] .station-name {
+  background: linear-gradient(180deg, #2d6b34 0%, #194220 100%);
+}
+
+[data-station-card='alchemy'] .station-name {
+  background: linear-gradient(180deg, #5e3268 0%, #361a40 100%);
+}
+
+[data-station-card='hunting'] .station-name {
+  background: linear-gradient(180deg, #7c3322 0%, #4a1b12 100%);
+}
+
+[data-station-card='cooking'] .station-name {
+  background: linear-gradient(180deg, #864618 0%, #52280c 100%);
+}
+
+[data-station-card='mining'] .station-name {
+  background: linear-gradient(180deg, #32526e 0%, #1c3144 100%);
+}
+
+[data-station-card='inscription'] .station-name {
+  background: linear-gradient(180deg, #684c1e 0%, #3c290e 100%);
+}
+
+.station-name .sprite-station {
+  display: none;
 }
 
 .station-name :deep(.ui-ico) {
@@ -1212,16 +1259,19 @@ onUnmounted(() => {
 }
 
 .station-name b {
+  font-family: var(--font-display);
   font-size: 13px;
-  line-height: 1.1;
-  letter-spacing: 0.04em;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 2px rgba(12, 6, 2, 0.72);
   writing-mode: vertical-rl;
 }
 
 .station-detail {
   position: absolute;
-  left: 2px;
-  bottom: 2px;
+  left: 3px;
+  bottom: 3px;
   z-index: 4;
   width: 22px;
   height: 22px;
@@ -1229,13 +1279,14 @@ onUnmounted(() => {
   min-height: 22px;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--gold-deep);
+  border: 1.5px solid var(--gold-deep);
   border-radius: 50%;
-  background: var(--wood-face);
+  background: var(--plaque-face);
+  box-shadow: 0 1.5px 0 var(--stroke-deep), inset 0 1px 0 rgba(255, 252, 236, 0.75);
   color: var(--ink);
   font-size: 11px;
   font-weight: 800;
-  line-height: 20px;
+  line-height: 19px;
 }
 
 .station-work {
@@ -1254,7 +1305,7 @@ onUnmounted(() => {
   column-gap: 6px;
   row-gap: 3px;
   min-width: 0;
-  padding: 0 4px 3px;
+  padding: 0 6px 4px;
 }
 
 .station-craft-row :deep(.ui-select.station-craft-pick) {
@@ -1286,7 +1337,10 @@ onUnmounted(() => {
   grid-row: 2;
   width: 100%;
   height: 12px;
+  border: 1px solid rgba(56, 33, 16, 0.65);
   border-width: 1px;
+  background: linear-gradient(180deg, rgba(46, 26, 12, 0.42), rgba(78, 46, 20, 0.28));
+  box-shadow: inset 0 1px 2px rgba(24, 12, 4, 0.35);
 }
 
 .slots {
@@ -1296,7 +1350,7 @@ onUnmounted(() => {
   min-width: 0;
   min-height: 0;
   gap: 4px;
-  padding: 4px;
+  padding: 5px 6px 4px;
 }
 
 .slot {
@@ -1308,12 +1362,14 @@ onUnmounted(() => {
   min-height: 0;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px;
+  gap: 8px;
+  padding: 4px 8px;
   border: 2px solid var(--stroke);
-  border-radius: 7px;
-  background: rgba(246, 226, 188, 0.72);
-  box-shadow: none;
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgba(252, 240, 212, 0.9), rgba(236, 208, 158, 0.85));
+  box-shadow:
+    inset 0 2px 4px rgba(38, 20, 6, 0.18),
+    0 1px 0 rgba(255, 250, 232, 0.55);
   touch-action: none;
 }
 
@@ -1321,9 +1377,10 @@ onUnmounted(() => {
   justify-content: center;
   flex-direction: column;
   gap: 0;
-  border-style: dashed;
-  background: rgba(232, 188, 116, 0.35);
-  color: #a77840;
+  border: 1.5px dashed rgba(92, 54, 22, 0.5);
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 246, 222, 0.64) 0%, rgba(226, 184, 118, 0.38) 100%);
+  box-shadow: inset 0 2px 5px rgba(58, 32, 10, 0.14);
+  color: #6e4218;
   cursor: default;
   touch-action: manipulation;
 }
@@ -1341,8 +1398,13 @@ onUnmounted(() => {
 }
 
 .empty-lab {
-  font-size: 9px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(255, 248, 232, 0.65);
+  border: 1px solid rgba(138, 86, 32, 0.28);
+  font-size: 11px;
   font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 .hp-fill {
@@ -1352,8 +1414,10 @@ onUnmounted(() => {
   left: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(196, 148, 28, 0.58), rgba(168, 118, 12, 0.46));
-  box-shadow: inset -2px 0 0 rgba(106, 66, 24, 0.28);
+  background: linear-gradient(180deg, rgba(232, 184, 56, 0.62) 0%, rgba(182, 126, 18, 0.52) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset -2px 0 0 rgba(106, 66, 24, 0.32);
   transition: width 0.3s ease;
 }
 
@@ -1367,21 +1431,25 @@ onUnmounted(() => {
 }
 
 .slot.has-banter .hp-fill {
-  border-radius: 6px 0 0 6px;
+  border-radius: 7px 0 0 7px;
 }
 
 .slot.has-banter.hp-full .hp-fill {
-  border-radius: 6px;
+  border-radius: 7px;
 }
 
 .hp-full .hp-fill {
-  background: linear-gradient(90deg, rgba(74, 168, 42, 0.58), rgba(46, 132, 28, 0.46));
-  box-shadow: inset -2px 0 0 rgba(46, 100, 24, 0.32);
+  background: linear-gradient(180deg, rgba(154, 232, 92, 0.68) 0%, rgba(76, 178, 48, 0.58) 54%, rgba(48, 136, 30, 0.62) 100%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(240, 255, 210, 0.45),
+    inset -2px 0 0 rgba(36, 92, 20, 0.34);
 }
 
 .hp-low .hp-fill {
-  background: linear-gradient(90deg, rgba(196, 72, 58, 0.6), rgba(168, 40, 34, 0.48));
-  box-shadow: inset -2px 0 0 rgba(120, 28, 24, 0.34);
+  background: linear-gradient(180deg, rgba(224, 92, 74, 0.66) 0%, rgba(172, 42, 34, 0.56) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 210, 0.35),
+    inset -2px 0 0 rgba(120, 28, 24, 0.36);
 }
 
 .rest-row.eat-flash {
@@ -2015,22 +2083,30 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 1px;
   width: 100%;
   height: 100%;
   min-height: 100%;
   box-sizing: border-box;
-  padding: 4px 2px;
-  border-radius: 6px 0 0 6px;
+  padding: 2px 2px 16px;
+  border-radius: 9px 0 0 9px;
+}
+
+.roster-v2:not(.sheet-ops) .station-name .sprite-station {
+  display: block;
+  width: 42px;
+  height: 46px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.52));
 }
 
 .roster-v2:not(.sheet-ops) .station-name :deep(.ui-ico) {
+  display: none;
   width: 28px;
   height: 28px;
 }
 
 .roster-v2:not(.sheet-ops) .station-name b {
-  letter-spacing: 0;
+  letter-spacing: 0.04em;
   writing-mode: horizontal-tb;
   text-align: center;
   white-space: nowrap;
@@ -2050,12 +2126,14 @@ onUnmounted(() => {
   justify-self: end;
   text-align: right;
   font-size: 11px;
+  font-weight: 800;
+  color: #4a2c12;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .roster-v2 .slot.empty {
-  opacity: 0.55;
+  opacity: 0.9;
 }
 
 .roster-v2.sheet-rest .col.side,

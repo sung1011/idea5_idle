@@ -64,7 +64,8 @@
   background-position: 0% 0%;
 }
 
-.sprite-station.forging {
+.sprite-station.forging,
+.sprite-station.inscription {
   background-position: 33.333% 0%;
 }
 
