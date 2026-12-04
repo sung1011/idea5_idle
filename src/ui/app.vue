@@ -10,6 +10,7 @@ import { bannerFrameOf, bannerLevelOf, treasureAssaultWarning } from '../sim/tre
 import { appTabLockedTip, isAppTabUnlocked, isModuleUnlocked, moduleNoticeOn } from '../sim/moduleUnlock'
 import { mainlineStepOf } from '../sim/mainlineQuest'
 import { APP_TABS, appTab, selectAppTab } from './appNav'
+import { bgTheme } from './bgTheme'
 import CampSheet from './campSheet.vue'
 import { campSheetOpen, toggleCampSheet } from './campDockNav'
 import { guideExploreCue } from './guideExploreCue'
@@ -284,7 +285,7 @@ watch(addToHomeChoiceNow, (choice) => {
 </script>
 
 <template>
-  <div class="shell">
+  <div class="shell" :class="`theme-${bgTheme}`">
     <header class="hud" aria-label="资源">
       <div class="chief">
         <button type="button" class="player" aria-label="酋长等级" @click="knightOpen = true">
@@ -482,6 +483,31 @@ watch(addToHomeChoiceNow, (choice) => {
   margin: 0 auto;
   overflow: hidden;
   padding-top: env(safe-area-inset-top);
+  background-image:
+    linear-gradient(180deg, rgba(42, 18, 8, 0.74) 0%, rgba(42, 18, 8, 0.16) 15%, rgba(36, 16, 8, 0.08) 72%, rgba(22, 10, 4, 0.62) 100%),
+    url('../assets/backgrounds/canyon.webp');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 48px rgba(0, 0, 0, 0.65);
+}
+
+.shell.theme-forge {
+  background-image:
+    linear-gradient(180deg, rgba(22, 12, 6, 0.56) 0%, rgba(22, 12, 6, 0.08) 20%, rgba(20, 11, 6, 0.14) 74%, rgba(14, 8, 4, 0.64) 100%),
+    url('../assets/backgrounds/forge.webp');
+}
+
+.shell.theme-starlight {
+  background-image:
+    linear-gradient(180deg, rgba(12, 16, 38, 0.54) 0%, rgba(14, 18, 42, 0.08) 22%, rgba(14, 18, 38, 0.16) 76%, rgba(8, 10, 22, 0.66) 100%),
+    url('../assets/backgrounds/starlight.webp');
+}
+
+.shell.theme-basalt {
+  background-image:
+    linear-gradient(180deg, rgba(18, 14, 12, 0.44) 0%, rgba(18, 14, 12, 0.04) 22%, rgba(18, 14, 12, 0.08) 78%, rgba(12, 9, 8, 0.56) 100%),
+    url('../assets/backgrounds/basalt.webp');
 }
 
 .hud {
@@ -494,7 +520,7 @@ watch(addToHomeChoiceNow, (choice) => {
   gap: 6px;
   min-width: 0;
   padding: 6px 8px 5px;
-  background: linear-gradient(180deg, rgba(14, 34, 18, 0.78) 0%, rgba(14, 34, 18, 0.34) 76%, transparent 100%);
+  background: var(--hud-canopy);
   border: none;
   box-shadow: none;
 }

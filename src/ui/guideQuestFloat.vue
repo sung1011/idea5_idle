@@ -90,8 +90,8 @@ function claim() {
   width: min(218px, calc(100% - 88px));
   overflow: hidden;
   color: #fff8e6;
-  background: linear-gradient(180deg, rgba(16, 48, 26, 0.94) 0%, rgba(10, 32, 18, 0.96) 100%);
-  border: 2px solid #eab85c;
+  background: var(--quest-float-bg);
+  border: 2px solid #f0b85a;
   border-radius: 12px;
   box-shadow:
     0 6px 18px rgba(0, 0, 0, 0.42),

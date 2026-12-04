@@ -88,6 +88,31 @@
   --dock-height: calc(
     var(--border) + var(--dock-pad-y) + var(--dock-item-min-h) + var(--dock-pad-y) + env(safe-area-inset-bottom, 0px)
   );
+  --page-outer-bg: radial-gradient(ellipse 80% 50% at 50% 0%, #3d1c0d 0%, #221008 55%, #120804 100%);
+  --hud-canopy: linear-gradient(180deg, rgba(38, 16, 7, 0.76) 0%, rgba(38, 16, 7, 0.28) 76%, transparent 100%);
+  --quest-float-bg: linear-gradient(180deg, rgba(48, 24, 12, 0.94) 0%, rgba(30, 15, 8, 0.96) 100%);
+  --modal-mask-bg: rgba(24, 12, 6, 0.58);
+}
+
+html[data-bg-theme='forge'] {
+  --page-outer-bg: radial-gradient(ellipse 80% 50% at 50% 0%, #2e190d 0%, #180e08 55%, #0d0704 100%);
+  --hud-canopy: linear-gradient(180deg, rgba(26, 14, 8, 0.74) 0%, rgba(26, 14, 8, 0.24) 76%, transparent 100%);
+  --quest-float-bg: linear-gradient(180deg, rgba(44, 26, 14, 0.94) 0%, rgba(26, 15, 8, 0.96) 100%);
+  --modal-mask-bg: rgba(20, 11, 6, 0.58);
+}
+
+html[data-bg-theme='starlight'] {
+  --page-outer-bg: radial-gradient(ellipse 80% 50% at 50% 0%, #1a234a 0%, #0d1226 55%, #070914 100%);
+  --hud-canopy: linear-gradient(180deg, rgba(12, 16, 38, 0.74) 0%, rgba(12, 16, 38, 0.26) 76%, transparent 100%);
+  --quest-float-bg: linear-gradient(180deg, rgba(22, 28, 56, 0.94) 0%, rgba(14, 18, 38, 0.96) 100%);
+  --modal-mask-bg: rgba(10, 14, 30, 0.58);
+}
+
+html[data-bg-theme='basalt'] {
+  --page-outer-bg: radial-gradient(ellipse 80% 50% at 50% 0%, #261f1b 0%, #14100e 55%, #0a0807 100%);
+  --hud-canopy: linear-gradient(180deg, rgba(20, 15, 13, 0.72) 0%, rgba(20, 15, 13, 0.24) 76%, transparent 100%);
+  --quest-float-bg: linear-gradient(180deg, rgba(36, 28, 24, 0.94) 0%, rgba(22, 17, 15, 0.96) 100%);
+  --modal-mask-bg: rgba(16, 12, 10, 0.58);
 }
 
 *,
@@ -110,13 +135,7 @@ body,
 }
 
 body {
-  background:
-    var(--grass-grain),
-    radial-gradient(ellipse 90% 42% at 50% -6%, rgba(188, 232, 98, 0.38), transparent 62%),
-    radial-gradient(ellipse 75% 50% at 12% 22%, rgba(86, 168, 72, 0.28), transparent 58%),
-    radial-gradient(ellipse 85% 55% at 88% 96%, rgba(10, 36, 18, 0.72), transparent 60%),
-    linear-gradient(180deg, #2d6f3c 0%, #1c522c 46%, #10321b 100%);
-  background-blend-mode: multiply, normal, normal, normal, normal;
+  background: var(--page-outer-bg);
   color: var(--ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;

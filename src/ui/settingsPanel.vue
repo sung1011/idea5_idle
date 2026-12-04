@@ -15,6 +15,7 @@ import { addToHomeChoiceNow, markAddToHomeDismissed, requestAddToHome } from './
 import { checkForAppUpdate, refreshToNewVersion, updateChecking, updateDiffPending, updateGap, updateLatestNote, updateReady } from './appUpdateState'
 import { formatBeijingDateTime, updateBehindLabel, updateEarlierLabel } from './appVersion'
 import { useGameStore } from './gameStore'
+import { BG_THEMES, bgTheme, saveBgTheme, type BgThemeId } from './bgTheme'
 import { loadPrefs, savePrefs, type Prefs } from './prefs'
 import { loadWorkshopBanter, saveWorkshopBanter } from './workshopBanter'
 
@@ -59,6 +60,10 @@ function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
 
 function setBanter(on: boolean) {
   banterOn.value = saveWorkshopBanter(on)
+}
+
+function pickBgTheme(id: BgThemeId) {
+  saveBgTheme(id)
 }
 
 function onKey(ev: KeyboardEvent) {
@@ -179,6 +184,30 @@ onUnmounted(() => {
           <p v-else class="hint">{{ ADD_TO_HOME_WAIT_TIP }}</p>
           <button type="button" @click="installGuide = null">知道了</button>
         </div>
+        <section class="theme-card" aria-labelledby="bg-theme-title">
+          <div class="theme-head">
+            <strong id="bg-theme-title">背景主题</strong>
+            <small>实时切换场景氛围</small>
+          </div>
+          <div class="theme-grid" role="radiogroup" aria-label="背景主题">
+            <button
+              v-for="item in BG_THEMES"
+              :key="item.id"
+              type="button"
+              role="radio"
+              class="theme-opt"
+              :aria-checked="bgTheme === item.id"
+              :class="{ on: bgTheme === item.id }"
+              @click="pickBgTheme(item.id)"
+            >
+              <i class="swatch" :style="{ background: item.swatch }" aria-hidden="true" />
+              <span class="theme-copy">
+                <b>{{ item.label }}</b>
+                <small>{{ item.sub }}</small>
+              </span>
+            </button>
+          </div>
+        </section>
         <div class="switches">
           <label class="switch-row">
             <span>音乐</span>
@@ -304,7 +333,7 @@ onUnmounted(() => {
   align-items: flex-start;
   justify-content: center;
   padding: 72px 16px 24px;
-  background: rgba(8, 28, 14, 0.58);
+  background: var(--modal-mask-bg);
 }
 
 .box {
@@ -408,6 +437,91 @@ header .title,
   list-style: none;
   font-family: var(--font-mono);
   color: var(--copper);
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: var(--border) solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--parchment-face);
+}
+
+.theme-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.theme-head strong {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.theme-head small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.theme-opt {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 9px;
+  border-radius: 12px;
+  background: var(--cream);
+  text-align: left;
+}
+
+.theme-opt.on {
+  background: linear-gradient(180deg, #fff2b2 0%, #f7c24e 100%);
+  border-color: var(--stroke);
+  box-shadow:
+    0 3px 0 var(--stroke-deep),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  opacity: 1;
+  filter: none;
+}
+
+.swatch {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--stroke);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.theme-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.theme-copy b {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.theme-copy small {
+  font-size: 11px;
+  line-height: 1.15;
+  color: var(--muted);
 }
 
 .switches {
@@ -589,7 +703,7 @@ header .title,
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(8, 28, 14, 0.45);
+  background: var(--modal-mask-bg);
 }
 
 .ask {
