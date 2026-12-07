@@ -24,6 +24,7 @@ import { hydrateFuseDragTip } from '../sim/fuse'
 import { hydrateWorkerRaceUnlocks } from '../sim/workerRaceUnlock'
 import { hydrateWorkshopHpFields } from '../sim/workshopHp'
 import { hydrateBeastPvp } from '../sim/beastPvp'
+import { hydrateDailyCommissions } from '../sim/dailyCommissions'
 import { hydrateMobilizations } from '../sim/mobilize'
 import { hydrateMonsterCodex } from '../sim/monsterCodex'
 import { hydrateRaceCodex } from '../sim/raceCodex'
@@ -126,6 +127,7 @@ export function hydrateLoadedSave(parsed: unknown): Save | null {
   hydrateModuleUnlocks(withGuide)
   hydrateMonsterCodex(withGuide)
   hydrateMobilizations(withGuide)
+  hydrateDailyCommissions(withGuide)
   return withGuide
 }
 

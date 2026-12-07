@@ -69,7 +69,7 @@ describe('module unlock by knight level', () => {
     expect(locked.workers[0].assignment).toBeNull()
     expect(assignWorker(locked, locked.workers[0].id, 'mining')).toEqual({
       ok: false,
-      reason: '完成主线「升到16级：今晚能开矿」后开启',
+      reason: '完成主线「升到9级：今晚能开矿」后开启',
     })
   })
 

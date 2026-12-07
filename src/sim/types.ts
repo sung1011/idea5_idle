@@ -1006,6 +1006,34 @@ export type Save = {
   beastPvp: BeastPvpState
   /** 待出战预约集结队列。苦工在岗或回血时勾选确认进入此队列，空闲满血后自动发兵。 */
   mobilizations?: MobilizationOrder[]
+  /** 部落日常委托板：3 槽位可无限循环交付短线目标，独立种子不干扰主随机流。 */
+  dailyCommissions?: DailyCommissionState
+}
+
+export type DailyCommissionKind =
+  | 'stationCycles'
+  | 'totalCycles'
+  | 'combatDepart'
+  | 'bountyOrExplore'
+  | 'marketDeal'
+
+export type DailyCommissionSlot = {
+  id: string
+  kind: DailyCommissionKind
+  stationId?: StationId
+  baseline: number
+  target: number
+  gold: number
+  diamonds: number
+  xp: number
+}
+
+export type DailyCommissionState = {
+  seed: number
+  nextId: number
+  completedCount: number
+  refreshReadyAtS: number
+  slots: DailyCommissionSlot[]
 }
 
 export type MobilizeTarget =

@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { claimableDailyCommissionCount, DAILY_COMMISSION_SLOT_COUNT } from '../sim/dailyCommissions'
 import { travelingMerchantActive, travelingMerchantRemainS } from '../sim/travelingMerchant'
+import DailyCommissionSheet from './dailyCommissionSheet.vue'
 import { MERCHANT_FACE } from './merchantFace'
 import TravelingMerchantSheet from './travelingMerchantSheet.vue'
 import { useGameStore } from './gameStore'
 
 const game = useGameStore()
 const open = ref(false)
+const commissionOpen = ref(false)
 
 const active = computed(() => travelingMerchantActive(game.save))
 const unseen = computed(() => active.value && game.save.travelingMerchant.unseen)
 const remain = computed(() => travelingMerchantRemainS(game.save))
 const clock = computed(() => formatActivityClock(remain.value))
+const readyCommissions = computed(() => claimableDailyCommissionCount(game.save))
 
 function formatActivityClock(remainS: number): string {
   const safe = Math.max(0, Math.floor(remainS))
@@ -33,6 +37,25 @@ function onOpen() {
 
 <template>
   <div class="activity-bar" aria-label="工坊活动">
+    <button
+      type="button"
+      class="act comm-act"
+      :class="{ ready: readyCommissions > 0 }"
+      aria-label="部落日常委托"
+      @click="commissionOpen = true"
+    >
+      <span class="face comm-face">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 4h10a2 2 0 0 1 2 2v13l-3.5-2-3.5 2-3.5-2L5 19V6a2 2 0 0 1 2-2z" fill="#fff8ee" />
+          <path d="M9 9h6M9 12.5h4" stroke="#8c4f19" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <i v-if="readyCommissions > 0" class="dot" />
+      </span>
+      <span class="comm-label">
+        委托
+        <em>{{ readyCommissions > 0 ? `可领${readyCommissions}` : `${DAILY_COMMISSION_SLOT_COUNT}单` }}</em>
+      </span>
+    </button>
     <button v-if="active" type="button" class="act" aria-label="限时商人" @click="onOpen">
       <span class="face" :style="{ background: MERCHANT_FACE.tone }">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -44,6 +67,7 @@ function onOpen() {
       <span class="clock">{{ clock }}</span>
     </button>
   </div>
+  <DailyCommissionSheet v-if="commissionOpen" @close="commissionOpen = false" />
   <TravelingMerchantSheet v-if="open && active" @close="open = false" />
 </template>
 
@@ -51,6 +75,7 @@ function onOpen() {
 .activity-bar {
   display: flex;
   align-items: center;
+  gap: 8px;
   flex: 0 0 52px;
   height: 52px;
   min-height: 52px;
@@ -76,6 +101,11 @@ function onOpen() {
     inset 0 1px 0 rgba(255, 242, 204, 0.28);
 }
 
+.comm-act.ready {
+  border-color: #7be068;
+  background: linear-gradient(180deg, rgba(39, 92, 31, 0.92) 0%, rgba(20, 54, 16, 0.95) 100%);
+}
+
 .face {
   position: relative;
   display: grid;
@@ -87,6 +117,10 @@ function onOpen() {
   box-shadow:
     0 0 0 2px #382110,
     inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+}
+
+.comm-face {
+  background: linear-gradient(180deg, #d7852b 0%, #9e5314 100%);
 }
 
 .face svg {
@@ -104,6 +138,28 @@ function onOpen() {
   border-radius: 50%;
   background: var(--danger);
   box-shadow: 0 0 0 2px #f6efe2;
+}
+
+.comm-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: #fff3cf;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 1px 2px #120a04;
+}
+
+.comm-label em {
+  color: #ffe28a;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.comm-act.ready .comm-label em {
+  color: #b7ff9e;
 }
 
 .clock {

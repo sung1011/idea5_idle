@@ -8,6 +8,7 @@ import {
   toggleStationAuto,
 } from '../sim/workshopDispatch'
 import { selectStationFocus } from '../sim/stationFocus'
+import { claimDailyCommission, refreshDailyCommissions } from '../sim/dailyCommissions'
 import {
   cancelMobilizeOrder,
   forceMobilizeOrder,
@@ -372,6 +373,16 @@ export const useGameStore = defineStore('game', () => {
       apply((s) => selectStationCategory(s, stationId, categoryId)),
     selectFocus: (stationId: StationId, itemId: ItemId | null) => {
       const res = apply((s) => selectStationFocus(s, stationId, itemId))
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
+    claimCommission: (slotId: string) => {
+      const res = apply((s) => claimDailyCommission(s, slotId))
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
+    refreshCommissions: () => {
+      const res = apply((s) => refreshDailyCommissions(s))
       if (res.ok && res.message) pushFloatTip(res.message, 'ok')
       return res
     },

@@ -12,6 +12,7 @@ import { blankGuideQuestStats } from './mainlineStats'
 import { battlefieldSlotCount, marketSlotCount } from './tech'
 import { hydrateStations } from './stationProgress'
 import { blankPotionSlots } from './potionSlots'
+import { blankDailyCommissions, hydrateDailyCommissions } from './dailyCommissions'
 import { blankTravelingMerchant } from './travelingMerchant'
 import { normalizeFreeRecruitLeft, START_DIAMONDS, START_GOLD, START_TECH_POINTS, WORKER_QUALITY_REV } from './tables'
 import { starterUnlockedRaces } from './workerRaceUnlock'
@@ -112,6 +113,7 @@ export function createSave(): Save {
     herbPvp: undefined as unknown as HerbPvpState,
     beastPvp: undefined as unknown as BeastPvpState,
     mobilizations: [],
+    dailyCommissions: blankDailyCommissions(),
   }
   save.dungeon = blankDungeonState(save, 1)
   save.encounters = generateEncounterBoard(0, battlefieldSlotCount(save), {
@@ -133,5 +135,6 @@ export function createSave(): Save {
   hydrateBeastPvp(save)
   hydrateMonsterCodex(save)
   hydrateRaceCodex(save)
+  hydrateDailyCommissions(save)
   return save
 }

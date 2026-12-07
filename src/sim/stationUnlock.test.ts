@@ -28,27 +28,27 @@ describe('stationUnlock by knight level', () => {
     expect(isStationUnlocked(save, 'inscription')).toBe(false)
     expect(stationLockedTip('hunting')).toBe('完成主线「升到6级：今晚能出门打猎」后开启')
     expect(stationUnlockKnightLevel('alchemy')).toBe(2)
-    expect(stationUnlockKnightLevel('inscription')).toBe(18)
+    expect(stationUnlockKnightLevel('inscription')).toBe(12)
     expect(STATION_UNLOCK_KNIGHT).toEqual({
       herbalism: 1,
       alchemy: 2,
       hunting: 6,
       cooking: 8,
-      mining: 16,
-      inscription: 18,
+      mining: 9,
+      inscription: 12,
     })
-    expect(STATION_UNLOCK_KNIGHT_MAX).toBe(18)
+    expect(STATION_UNLOCK_KNIGHT_MAX).toBe(12)
   })
 
   it('keeps later stations locked until the mainline grant, then opens them with the helper', () => {
     const save = createSave()
-    save.knightLevel = 18
+    save.knightLevel = 12
     expect(unlockedStationIds(save)).toEqual(['herbalism'])
     unlockPlayableStations(save, 6)
     expect(unlockedStationIds(save)).toEqual(['herbalism', 'alchemy', 'hunting'])
     unlockPlayableStations(save, 8)
     expect(unlockedStationIds(save)).toEqual(['herbalism', 'alchemy', 'hunting', 'cooking'])
-    unlockPlayableStations(save, 16)
+    unlockPlayableStations(save, 9)
     expect(unlockedStationIds(save)).toEqual(['herbalism', 'alchemy', 'hunting', 'cooking', 'mining'])
     unlockPlayableStations(save)
     expect(knightLevelOf(save)).toBe(STATION_UNLOCK_KNIGHT_MAX)
@@ -59,9 +59,9 @@ describe('stationUnlock by knight level', () => {
     const save = createSave()
     expect(nextLockedStation(save, ['hunting', 'cooking'])).toBe('hunting')
     expect(workshopGroupLockedTip(save, ['hunting', 'cooking'])).toBe('完成主线「升到6级：今晚能出门打猎」后开启')
-    expect(workshopGroupLockedTip(save, ['mining', 'inscription'])).toBe('完成主线「升到16级：今晚能开矿」后开启')
-    unlockPlayableStations(save, 16)
-    expect(workshopGroupLockedTip(save, ['mining', 'inscription'])).toBe('完成主线「升到18级：今晚能刻一枚符」后开启')
+    expect(workshopGroupLockedTip(save, ['mining', 'inscription'])).toBe('完成主线「升到9级：今晚能开矿」后开启')
+    unlockPlayableStations(save, 9)
+    expect(workshopGroupLockedTip(save, ['mining', 'inscription'])).toBe('完成主线「升到12级：今晚能刻一枚符」后开启')
     const huntingOpen = createSave()
     unlockPlayableStations(huntingOpen, 6)
     expect(workshopGroupLockedTip(huntingOpen, ['hunting', 'cooking'])).toBe('完成主线「升到8级：今晚能做饭下地牢」后开启')
@@ -74,7 +74,7 @@ describe('stationUnlock by knight level', () => {
     spawnWorker(save)
     expect(assignIdleWorker(save, 'mining')).toEqual({
       ok: false,
-      reason: '完成主线「升到16级：今晚能开矿」后开启',
+      reason: '完成主线「升到9级：今晚能开矿」后开启',
     })
     expect(save.workers[0].assignment).toBeNull()
     expect(assignIdleWorker(save, 'hunting')).toEqual({
@@ -88,7 +88,7 @@ describe('stationUnlock by knight level', () => {
     expect(save.workers[0].assignment).toBe('herbalism')
     expect(assignWorker(save, save.workers[0].id, 'mining')).toEqual({
       ok: false,
-      reason: '完成主线「升到16级：今晚能开矿」后开启',
+      reason: '完成主线「升到9级：今晚能开矿」后开启',
     })
     expect(save.workers[0].assignment).toBe('herbalism')
     expect(assignWorker(save, save.workers[0].id, null).ok).toBe(true)

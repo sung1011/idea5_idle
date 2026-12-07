@@ -9,8 +9,8 @@ export const STATION_UNLOCK_KNIGHT = {
   alchemy: 2,
   hunting: 6,
   cooking: 8,
-  mining: 16,
-  inscription: 18,
+  mining: 9,
+  inscription: 12,
 } as const satisfies Record<StationId, number>
 
 export const STATION_UNLOCK_KNIGHT_MAX = Math.max(
@@ -86,18 +86,18 @@ export function keepStationsOpen(save: Save): Save {
 export function unlockPlayableStations(save: Save, knightLevel = STATION_UNLOCK_KNIGHT_MAX): Save {
   save.knightLevel = Math.max(1, Math.floor(knightLevel))
   const gates: Record<string, number> = {
+    alchemy: 2,
     hunting: 6,
     market: 6,
     cooking: 8,
     restFood: 8,
     dungeon: 8,
+    mining: 9,
     herb: 10,
-    alchemy: 2,
     tech: 11,
+    inscription: 12,
+    rune: 12,
     beast: 13,
-    mining: 16,
-    inscription: 18,
-    rune: 18,
     treasure: 20,
   }
   const open = new Set(save.openedModules ?? [])

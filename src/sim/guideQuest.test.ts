@@ -314,6 +314,7 @@ describe('guideQuest steps and claim', () => {
     expect(recruitWorker(blocked).ok).toBe(true)
     expect(recruitWorker(blocked).ok).toBe(true)
     blocked.workers[0].hp = 1
+    blocked.workers[1].hp = 1
     expect(dispatchManualRound(blocked, 'herbalism').ok).toBe(false)
     expect(guideQuestProgressAt(blocked, 2)).toBe(0)
     blocked.workers[0].hp = blocked.workers[0].hpMax
@@ -377,8 +378,8 @@ describe('guideQuest steps and claim', () => {
 
   it('shows the rune step once that mainline task is reached', () => {
     const save = createSave()
-    save.knightLevel = 18
-    save.guideQuestStep = mainlineStepOf('level18')
+    save.knightLevel = 12
+    save.guideQuestStep = mainlineStepOf('level12')
     expect(isModuleUnlocked(save, 'rune')).toBe(false)
     const levelView = guideQuestView(save)
     expect(levelView?.waiting).toBe(false)
