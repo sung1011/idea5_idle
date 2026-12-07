@@ -103,6 +103,7 @@ import { claimRaceProgress, type RaceProgressId } from '../sim/raceCodex'
 import { mainlineTaskAt, syncGuideQuestMet } from '../sim/mainlineQuest'
 import { markModuleSeen, moduleNoticeOn, type ModuleId } from '../sim/moduleUnlock'
 import { researchNextTech, researchTech, resetAllTech } from '../sim/tech'
+import { tapWorkshopStation } from '../sim/stations'
 import { PLAYABLE_STATION_IDS, type FoodItemId } from '../sim/tables'
 import { tick } from '../sim/tick'
 import { takeWorkshopHpEfficiencyTip } from '../sim/workshopHp'
@@ -324,6 +325,12 @@ export const useGameStore = defineStore('game', () => {
       })
     },
     dispatchManualRound: (stationId: StationId) => apply((s) => dispatchManualRound(s, stationId)),
+    tapStation: (stationId: StationId) =>
+      apply((s) =>
+        tapWorkshopStation(s, stationId, Date.now(), (gain) => {
+          pushCycleGain(gain)
+        }),
+      ),
     clearManualQueue: (stationId: StationId) => apply((s) => clearManualQueue(s, stationId)),
     toggleStationAuto: (stationId: StationId) => apply((s) => toggleStationAuto(s, stationId)),
     assign: (workerId: string, stationId: StationId | null) => {

@@ -7,6 +7,7 @@ import {
   CLEAR_MANUAL_QUEUE_LABEL,
   CLEAR_MANUAL_QUEUE_NOTE,
   ROUND_BADGE_TIP,
+  autoLineQuotaHint,
   canClearStationWork,
   stationRoundBadge,
   stationRoundBadgeAria,
@@ -199,10 +200,13 @@ function startDispatchFly(stationId: StationId, worker: Worker) {
 }
 
 function dispatchStation(stationId: StationId) {
-  const result = game.dispatchManualRound(stationId)
+  const wasEmpty = !game.save.workers.some((row) => row.assignment === stationId)
+  const result = game.tapStation(stationId)
   if (!result.ok) return
-  const worker = game.save.workers.find((row) => row.assignment === stationId)
-  if (worker) startDispatchFly(stationId, worker)
+  if (wasEmpty) {
+    const worker = game.save.workers.find((row) => row.assignment === stationId)
+    if (worker) startDispatchFly(stationId, worker)
+  }
 }
 
 function onToggleAuto(stationId: StationId) {
@@ -211,6 +215,7 @@ function onToggleAuto(stationId: StationId) {
 
 const roundHelpStation = ref<StationId | null>(null)
 const roundHelpPos = ref({ left: 8, top: 8 })
+const quotaHint = computed(() => autoLineQuotaHint(game.save))
 const DETAIL_HOLD_MS = 480
 let detailHoldTimer = 0
 let detailHoldCleanup: (() => void) | null = null
@@ -772,6 +777,7 @@ onUnmounted(() => {
         @click.stop="roundHelpStation && onToggleAuto(roundHelpStation)"
       >自动</button>
       <p>{{ ROUND_BADGE_TIP }}</p>
+      <p class="round-note">{{ quotaHint }}</p>
       <button
         type="button"
         class="round-clear"

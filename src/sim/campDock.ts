@@ -20,14 +20,15 @@ export function campDockCount(save: Save): number {
   return dispatchableCampWorkers(save).length
 }
 
-/** 队首未满血（含劳损）时，本轮不派后面的人。待出战苦工跳过，空队列不算堵。 */
+/** 营地无任何满血可派苦工、且有残血/劳损苦工在恢复时才算堵。只要有人满血可派就不堵。 */
 export function campQueueBlocked(save: Save): boolean {
-  const head = restingWorkers(save).filter((w) => !isWorkerMobilizing(save, w.id))[0]
-  return !!head && !isFullWorkshopHp(head)
+  const pool = restingWorkers(save).filter((w) => !isWorkerMobilizing(save, w.id))
+  if (!pool.length) return false
+  return !pool.some((w) => isFullWorkshopHp(w))
 }
 
 export function campDockTone(save: Save): CampDockTone {
-  if (campQueueBlocked(save)) return 'blocked'
   if (campDockCount(save) > 0) return 'ready'
+  if (campQueueBlocked(save)) return 'blocked'
   return 'quiet'
 }

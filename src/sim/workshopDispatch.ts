@@ -4,7 +4,7 @@ import { addToBank } from './bank'
 import { offerRestFood, sendWorkerToRestTail } from './food'
 import { isWorkerMobilizing } from './mobilizeQuery'
 import { isModuleUnlocked } from './moduleUnlock'
-import { isStationUnlocked, stationLockedTip } from './stationUnlock'
+import { isStationUnlocked, knightLevelOf, stationLockedTip } from './stationUnlock'
 import { STATION_ORDER } from './tables'
 import type { ActionResult, Save, StationId } from './types'
 import type { ItemLot } from './gains'
@@ -25,15 +25,32 @@ export const CLEAR_MANUAL_QUEUE_LABEL = '清空'
 /** 按钮旁的说明。 */
 export const CLEAR_MANUAL_QUEUE_NOTE = '在岗苦工回营地，排队和自动全部取消。'
 
+export const AUTO_LINE_LEVEL_MILESTONES = [12, 15, 18, 22] as const
+
 /**
- * 自动线名额。
- * 开局 0。主线领奖打开炼金站后 1。科技模块打开后 2。
- * 第二条跟着科技模块走，不另加科技节点：和炼金一样是领奖开模块，不用再花灵感。
+ * 自动线名额（0 → 6）。
+ * 开局 0；炼金开放 1；科技开放 2；此后随酋长等级 Lv12 / Lv15 / Lv18 / Lv22 逐步扩至 6 条满编。
  */
 export function autoLineQuota(save: Save): number {
-  if (isModuleUnlocked(save, 'tech')) return 2
-  if (isModuleUnlocked(save, 'alchemy')) return 1
-  return 0
+  if (!isModuleUnlocked(save, 'alchemy')) return 0
+  if (!isModuleUnlocked(save, 'tech')) return 1
+  let quota = 2
+  const lv = knightLevelOf(save)
+  for (const gate of AUTO_LINE_LEVEL_MILESTONES) {
+    if (lv >= gate) quota += 1
+  }
+  return Math.min(STATION_ORDER.length, quota)
+}
+
+export function autoLineQuotaHint(save: Save): string {
+  const used = autoLineCount(save)
+  const quota = autoLineQuota(save)
+  if (quota <= 0) return '炼金开放后解锁第 1 条自动线'
+  if (!isModuleUnlocked(save, 'tech')) return `自动名额 ${used}/${quota} · 科技开放扩至 2 条`
+  const lv = knightLevelOf(save)
+  const nextGate = AUTO_LINE_LEVEL_MILESTONES.find((gate) => lv < gate)
+  if (nextGate) return `自动名额 ${used}/${quota} · 酋长 Lv${nextGate} 扩至 ${quota + 1} 条`
+  return `自动名额 ${used}/${quota} · 六站已满编`
 }
 
 export function autoLineCount(save: Save): number {
@@ -72,9 +89,11 @@ export function applyManualQualityOutput(save: Save, stationId: StationId, lots:
 }
 
 function campHeadReady(save: Save) {
-  const head = restingWorkers(save).filter((w) => !isWorkerMobilizing(save, w.id))[0]
-  if (!head || !isFullWorkshopHp(head)) return null
-  return head
+  return (
+    restingWorkers(save).find(
+      (worker) => !isWorkerMobilizing(save, worker.id) && isFullWorkshopHp(worker),
+    ) ?? null
+  )
 }
 
 function pullManualHead(save: Save, stationId: StationId): boolean {

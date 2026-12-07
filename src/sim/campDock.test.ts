@@ -60,13 +60,13 @@ describe('camp dock count', () => {
     expect(campQueueBlocked(save)).toBe(false)
   })
 
-  it('still counts full workers waiting behind a wounded head', () => {
+  it('counts full workers waiting behind a wounded head and is not blocked', () => {
     const save = saveWith(
       worker({ id: 'head', hp: 8, hpMax: 20 }),
       worker({ id: 'behind' }),
     )
     expect(campDockCount(save)).toBe(1)
-    expect(campQueueBlocked(save)).toBe(true)
+    expect(campQueueBlocked(save)).toBe(false)
   })
 })
 
@@ -82,9 +82,11 @@ describe('camp dock tone', () => {
     expect(campDockCount(save)).toBe(1)
   })
 
-  it('shows blocked ahead of the ready count when the head is not full', () => {
-    const wounded = saveWith(worker({ id: 'head', hp: 19, hpMax: 20 }), worker({ id: 'full' }))
-    expect(campDockTone(wounded)).toBe('blocked')
+  it('stays ready if a full worker exists behind a wounded head, and turns blocked only when zero full workers remain', () => {
+    const mixed = saveWith(worker({ id: 'head', hp: 19, hpMax: 20 }), worker({ id: 'full' }))
+    expect(campDockTone(mixed)).toBe('ready')
+    const allWounded = saveWith(worker({ id: 'head', hp: 19, hpMax: 20 }))
+    expect(campDockTone(allWounded)).toBe('blocked')
     const debt = saveWith(worker({ id: 'head', fatigueDebt: 1 }))
     expect(campDockTone(debt)).toBe('blocked')
     expect(campDockCount(debt)).toBe(0)

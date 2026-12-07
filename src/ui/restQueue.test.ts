@@ -69,7 +69,7 @@ describe('rest queue display', () => {
     expect(style).toMatch(/\.badge\s*\{[^}]*background:\s*#3f9a3a/)
   })
 
-  it('marks a not-full head as blocking and dims the rows behind', () => {
+  it('promotes the first full-HP worker behind a wounded slot to head and only shows blocked when all resting workers are wounded', () => {
     const wounded = saveWith(
       worker({ id: 'head', hp: 10, hpMax: 20 }),
       worker({ id: 'behind' }),
@@ -77,9 +77,9 @@ describe('rest queue display', () => {
     )
     const rows = restQueueRows(wounded)
     expect(rows.map((row) => [row.order, row.badge, row.dim, row.orderMark, row.orderMuted])).toEqual([
-      [1, REST_BLOCK_BADGE, false, null, true],
-      [2, null, true, '2', false],
-      [3, null, true, '3', true],
+      [1, null, false, null, true],
+      [2, REST_HEAD_BADGE, false, '2', false],
+      [3, null, false, '3', true],
     ])
 
     const worn = saveWith(
@@ -87,17 +87,28 @@ describe('rest queue display', () => {
       worker({ id: 'behind' }),
     )
     expect(restQueueRows(worn).map((row) => [row.badge, row.dim, row.orderMark, row.orderMuted])).toEqual([
-      [REST_BLOCK_BADGE, false, null, true],
-      [null, true, '2', false],
+      [null, false, null, true],
+      [REST_HEAD_BADGE, false, '2', false],
     ])
 
-    const ready = saveWith(worker({ id: 'only', hp: 12, hpMax: 20 }))
-    expect(restQueueRows(ready)[0]).toMatchObject({
+    const allBlocked = saveWith(
+      worker({ id: 'only', hp: 12, hpMax: 20 }),
+      worker({ id: 'secondWounded', hp: 5, hpMax: 20 }),
+    )
+    expect(restQueueRows(allBlocked)[0]).toMatchObject({
       id: 'only',
       order: 1,
       badge: REST_BLOCK_BADGE,
       dim: false,
       orderMark: null,
+      orderMuted: true,
+    })
+    expect(restQueueRows(allBlocked)[1]).toMatchObject({
+      id: 'secondWounded',
+      order: 2,
+      badge: null,
+      dim: true,
+      orderMark: '2',
       orderMuted: true,
     })
 
@@ -123,8 +134,8 @@ describe('rest queue display', () => {
 
     save.workers = save.workers.filter((row) => row.id !== 'a')
     expect(restQueueRows(save).map((row) => [row.id, row.orderMark, row.badge])).toEqual([
-      ['b', null, REST_BLOCK_BADGE],
-      ['c', '2', null],
+      ['b', null, null],
+      ['c', '2', REST_HEAD_BADGE],
       ['d', '3', null],
     ])
 

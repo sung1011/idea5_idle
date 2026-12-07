@@ -42,13 +42,14 @@ export function restQueueOrderMuted(worker: Worker): boolean {
 }
 
 /**
- * 与 `restingWorkers` 同序。首位非待出战者是队首。
- * 队首未满血时本轮不看后面的人，显示成堵队。待出战苦工独立标徽章且不堵队。
+ * 与 `restingWorkers` 同序。首位满血非待出战者标「队首」（派工自动越过前方残血者）。
+ * 仅当全营无任何满血可派苦工时，首位非待出战残血者标「堵队」。
  */
 export function restQueueRows(save: Save): RestQueueRow[] {
   const list = restingWorkers(save)
-  const headIdx = list.findIndex((w) => !isWorkerMobilizing(save, w.id))
-  const blocked = headIdx >= 0 && !isFullWorkshopHp(list[headIdx]!)
+  const readyIdx = list.findIndex((w) => !isWorkerMobilizing(save, w.id) && isFullWorkshopHp(w))
+  const firstNonMobIdx = list.findIndex((w) => !isWorkerMobilizing(save, w.id))
+  const allBlocked = readyIdx < 0 && firstNonMobIdx >= 0
   let dispatchRank = 0
   return list.map((worker, index) => {
     const mobilizing = isWorkerMobilizing(save, worker.id)
@@ -65,12 +66,18 @@ export function restQueueRows(save: Save): RestQueueRow[] {
       }
     }
     dispatchRank += 1
+    const badge =
+      index === readyIdx
+        ? REST_HEAD_BADGE
+        : allBlocked && index === firstNonMobIdx
+          ? REST_BLOCK_BADGE
+          : null
     return {
       worker,
       id: worker.id,
       order: dispatchRank,
-      badge: index === headIdx ? (blocked ? REST_BLOCK_BADGE : REST_HEAD_BADGE) : null,
-      dim: blocked && index > headIdx,
+      badge,
+      dim: allBlocked && index > firstNonMobIdx,
       orderMark: restQueueOrderMark(dispatchRank),
       orderMuted: restQueueOrderMuted(worker),
     }

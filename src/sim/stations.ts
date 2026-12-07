@@ -14,8 +14,14 @@ import { isRuneItemId, ITEM_DEF, RUNE_DEF } from './tables'
 import { consumeFoodCycleCut, consumeFoodExtraOutput } from './food'
 import { consumeDoubleMist, consumeRushCycle, mistQty } from './potions'
 import { cycleOutputBonus } from './tools'
-import { applyManualQualityOutput, finishManualRound } from './workshopDispatch'
-import type { Save, StationId } from './types'
+import {
+  MANUAL_QUEUE_MAX,
+  applyManualQualityOutput,
+  dispatchManualRound,
+  finishManualRound,
+} from './workshopDispatch'
+import { isStationUnlocked, stationLockedTip } from './stationUnlock'
+import type { ActionResult, Save, StationId } from './types'
 import { ARTISAN_ARCHIVE_XP_EFFECT, techEffectValue } from './tech'
 import { scaleArtisanStationXp, workerStationCycleXp } from './workerLevel'
 
@@ -200,4 +206,58 @@ export function stepStation(
   }
   if (!completeCycle(save, stationId, now, onGain)) return
   finishManualRound(save, stationId, holdPull)
+}
+
+export const DRUM_BOOST_SECONDS = 1.2
+
+/** 酋长敲鼓催工：站上有人正在干活且原料齐全时，点击一次推进约 1.2 秒制造进度（满格当场出货）。 */
+export function drumBoostStation(
+  save: Save,
+  stationId: StationId,
+  now = Date.now(),
+  onGain?: GainSink,
+): ActionResult {
+  if (!isStationUnlocked(save, stationId)) return { ok: false, reason: stationLockedTip(stationId) }
+  if (assignedCount(save, stationId) <= 0) return { ok: false, reason: '站上没有苦工在岗' }
+  if (isGatherFrozen(save, stationId)) return { ok: false, reason: '资源点恢复中' }
+  if (!canConsume(save, stationId)) return { ok: false, reason: '原料不足' }
+  const station = save.stations[stationId]
+  const speed = currentSpeed(save, stationId, now)
+  const delta = Math.max(0.06, speed * DRUM_BOOST_SECONDS)
+  station.stallReason = null
+  station.progress += delta
+  if (station.progress + CYCLE_EPS < 1) {
+    applyStationWearProgress(save, stationId, delta, now)
+    return { ok: true }
+  }
+  if (!completeCycle(save, stationId, now, onGain)) return { ok: false, reason: '原料不足' }
+  finishManualRound(save, stationId)
+  return { ok: true }
+}
+
+/**
+ * 工坊站卡点击统一入口：
+ * - 空站：拉营地首位满血苦工上岗；
+ * - 有人在岗的手动站（排队未满 5 轮且营地有人）：追加 1 轮排队并附赠敲鼓催工推进进度；
+ * - 有人在岗的自动站、排队已满 5 轮或营地暂无后备人手：直接执行敲鼓催工推进进度，不弹报错！
+ */
+export function tapWorkshopStation(
+  save: Save,
+  stationId: StationId,
+  now = Date.now(),
+  onGain?: GainSink,
+): ActionResult {
+  if (!isStationUnlocked(save, stationId)) return { ok: false, reason: stationLockedTip(stationId) }
+  const station = save.stations[stationId]
+  const busy = assignedCount(save, stationId) > 0
+  if (!busy) {
+    return dispatchManualRound(save, stationId)
+  }
+  if (!station.auto && station.manualRounds < MANUAL_QUEUE_MAX) {
+    const queued = dispatchManualRound(save, stationId)
+    drumBoostStation(save, stationId, now, onGain)
+    if (queued.ok) return queued
+    return { ok: true }
+  }
+  return drumBoostStation(save, stationId, now, onGain)
 }

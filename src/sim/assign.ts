@@ -98,11 +98,12 @@ export function firstEmptyDispatchStation(save: Save): StationId | null {
   return null
 }
 
-/** 营地队首派到第一空槽。待出战苦工跳过；未满血或不可派时本轮不看后面的人。 */
+/** 营地首位满血非待出战苦工派到第一空槽，自动越过前方残血恢复者。 */
 export function assignRestingToFirstEmpty(save: Save): ActionResult {
-  const idle = restingWorkers(save).filter((w) => !isWorkerMobilizing(save, w.id))[0]
-  if (!idle) return { ok: false, reason: '没有可派的苦工' }
-  if (!isFullWorkshopHp(idle)) return { ok: false, reason: '满血才能上岗' }
+  const pool = restingWorkers(save).filter((w) => !isWorkerMobilizing(save, w.id))
+  if (!pool.length) return { ok: false, reason: '没有可派的苦工' }
+  const idle = pool.find((w) => isFullWorkshopHp(w))
+  if (!idle) return { ok: false, reason: '满血才能上岗' }
   if (isWorkerInCombat(save, idle.id)) return { ok: false, reason: '正在战斗' }
   const mineBusy = treasureMineBlockReason(save, idle.id)
   if (mineBusy) return { ok: false, reason: mineBusy }
@@ -117,11 +118,12 @@ export function assignRestingToFirstEmpty(save: Save): ActionResult {
   return assignWorker(save, idle.id, stationId)
 }
 
-/** 队首派到指定站。工坊空岗不再点这个；进人走 `assignRestingToFirstEmpty`。 */
+/** 首位满血空闲苦工派到指定站，自动越过残血者。 */
 export function assignIdleWorker(save: Save, stationId: StationId): ActionResult {
   if (!isStationUnlocked(save, stationId)) return { ok: false, reason: stationLockedTip(stationId) }
-  const idle = restingWorkers(save)[0]
-  if (!idle) return { ok: false, reason: '没有空闲苦工' }
+  const pool = restingWorkers(save).filter((w) => !isWorkerMobilizing(save, w.id))
+  if (!pool.length) return { ok: false, reason: '没有空闲苦工' }
+  const idle = pool.find((w) => isFullWorkshopHp(w)) ?? pool[0]!
   return assignWorker(save, idle.id, stationId)
 }
 

@@ -202,16 +202,26 @@ describe('workshop full hp gate', () => {
     expect(assignWorker(save, worker.id, 'herbalism')).toEqual({ ok: false, reason: '满血才能上岗' })
   })
 
-  it('blocks the queue on a wounded head and fills the first auto station', () => {
-    const blocked = createSave()
-    const head = spawnWorker(blocked)
-    const next = spawnWorker(blocked)
+  it('skips a wounded head to dispatch the next full-HP worker and rejects when all resting are wounded', () => {
+    const partial = createSave()
+    grantOpenedModules(partial, ['alchemy'])
+    partial.stations.herbalism.auto = true
+    const head = spawnWorker(partial)
+    const next = spawnWorker(partial)
     head.hp -= 1
-    expect(assignRestingToFirstEmpty(blocked)).toEqual({ ok: false, reason: '满血才能上岗' })
-    expect(assignIdleWorker(blocked, 'herbalism')).toEqual({ ok: false, reason: '满血才能上岗' })
+    expect(assignRestingToFirstEmpty(partial)).toEqual({ ok: true })
     expect(head.assignment).toBeNull()
-    expect(next.assignment).toBeNull()
-    expect(assignWorker(blocked, next.id, 'herbalism')).toEqual({ ok: true })
+    expect(next.assignment).toBe('herbalism')
+
+    const allWounded = createSave()
+    grantOpenedModules(allWounded, ['alchemy'])
+    allWounded.stations.herbalism.auto = true
+    const w1 = spawnWorker(allWounded)
+    const w2 = spawnWorker(allWounded)
+    w1.hp -= 1
+    w2.fatigueDebt = 0.2
+    expect(assignRestingToFirstEmpty(allWounded)).toEqual({ ok: false, reason: '满血才能上岗' })
+    expect(assignIdleWorker(allWounded, 'herbalism')).toEqual({ ok: false, reason: '满血才能上岗' })
 
     const save = createSave()
     const idle = spawnWorker(save)
@@ -222,7 +232,7 @@ describe('workshop full hp gate', () => {
     expect(idle.assignment).toBe('herbalism')
   })
 
-  it('fills every open auto station in one tick and does not pass a wounded head', () => {
+  it('fills every open auto station in one tick and skips past a wounded head', () => {
     const open = createSave()
     const first = spawnWorker(open)
     const second = spawnWorker(open)
@@ -236,10 +246,11 @@ describe('workshop full hp gate', () => {
     const wounded = createSave()
     const head = spawnWorker(wounded)
     const tail = spawnWorker(wounded)
+    wounded.stations.herbalism.auto = true
     head.hp -= 1
-    const stayed = ticks(wounded, 3)
-    expect(stayed.workers.find((worker) => worker.id === head.id)?.assignment).toBeNull()
-    expect(stayed.workers.find((worker) => worker.id === tail.id)?.assignment).toBeNull()
+    const stepped = ticks(wounded, 1)
+    expect(stepped.workers.find((worker) => worker.id === head.id)?.assignment).toBeNull()
+    expect(stepped.workers.find((worker) => worker.id === tail.id)?.assignment).toBe('herbalism')
   })
 
   it('puts a withdrawn worker at the tail of the rest list', () => {
