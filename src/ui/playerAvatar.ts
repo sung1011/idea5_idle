@@ -3,11 +3,25 @@ import {
   type PlayerAvatarId,
 } from '../sim/createSave'
 
+const AVATAR_FILES = import.meta.glob('../assets/playerAvatars/*.webp', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>
+
+function avatarFileUrl(id: PlayerAvatarId): string {
+  for (const [path, url] of Object.entries(AVATAR_FILES)) {
+    if (path.endsWith(`/${id}.webp`) && url) return url
+  }
+  return ''
+}
+
 export type PlayerAvatarFace = {
   id: PlayerAvatarId
   label: string
   /** 圆底色。 */
   tone: string
+  /** Q2 全彩徽章图资源地址。 */
+  src: string
   paths: readonly string[]
   /** 叠在主形上的底色镂空。 */
   marks: readonly string[]
@@ -21,7 +35,8 @@ export const PLAYER_AVATAR_FACES: Record<PlayerAvatarId, PlayerAvatarFace> = {
   helm: {
     id: 'helm',
     label: '獠牙',
-    tone: '#c45a1a',
+    tone: 'linear-gradient(180deg, #ce6226 0%, #702a0e 100%)',
+    src: avatarFileUrl('helm'),
     paths: [
       'M8.6 3.4c.9 0 1.6.7 1.8 1.8.5 2.6.2 7.2-1.4 11.6-.5 1.3-1.8 1.2-2.2.1C5.4 12.6 5.6 7.2 6.8 5.1 7.3 4.1 7.9 3.4 8.6 3.4z',
       'M15.4 3.4c.7 0 1.3.7 1.8 1.7 1.2 2.1 1.4 7.5-.2 11.8-.4 1.1-1.7 1.2-2.2-.1-1.6-4.4-1.9-9-1.4-11.6.2-1.1.9-1.8 1.8-1.8z',
@@ -31,7 +46,8 @@ export const PLAYER_AVATAR_FACES: Record<PlayerAvatarId, PlayerAvatarFace> = {
   crest: {
     id: 'crest',
     label: '战斧',
-    tone: '#8a5a2b',
+    tone: 'linear-gradient(180deg, #ba7e3e 0%, #5c3618 100%)',
+    src: avatarFileUrl('crest'),
     paths: [
       'M11.1 7.6h1.8V21.2h-1.8z',
       'M2.4 3.2h11.2L12.2 6.6H5.2L3.6 8.4H2.4z',
@@ -43,7 +59,8 @@ export const PLAYER_AVATAR_FACES: Record<PlayerAvatarId, PlayerAvatarFace> = {
   lion: {
     id: 'lion',
     label: '狼头',
-    tone: '#5c6270',
+    tone: 'linear-gradient(180deg, #607698 0%, #2c384e 100%)',
+    src: avatarFileUrl('lion'),
     paths: [
       'M12 7.4a4.4 4.4 0 1 0 .1 0z',
       'M5.6 9.4 8.2 3.2 10.4 8.4z',
@@ -55,7 +72,8 @@ export const PLAYER_AVATAR_FACES: Record<PlayerAvatarId, PlayerAvatarFace> = {
   rose: {
     id: 'rose',
     label: '骷髅',
-    tone: '#2c2c2c',
+    tone: 'linear-gradient(180deg, #6c488a 0%, #2a1a3a 100%)',
+    src: avatarFileUrl('rose'),
     paths: [
       'M12 3.2a5.4 5.4 0 0 0-4.4 8.6c.3.6.4 1.2.4 1.8v2.2h8v-2.2c0-.6.1-1.2.4-1.8A5.4 5.4 0 0 0 12 3.2z',
       'M8.2 16.4h7.6v1.8c0 1.3-1.7 2.4-3.8 2.4s-3.8-1.1-3.8-2.4v-1.8z',
@@ -65,7 +83,8 @@ export const PLAYER_AVATAR_FACES: Record<PlayerAvatarId, PlayerAvatarFace> = {
   sun: {
     id: 'sun',
     label: '图腾',
-    tone: '#2e7a4a',
+    tone: 'linear-gradient(180deg, #3a945c 0%, #184a2c 100%)',
+    src: avatarFileUrl('sun'),
     paths: [
       'M10.4 2.2h3.2V21.6h-3.2z',
       'M5.8 4.8h12.4v7.6H5.8z',
@@ -78,7 +97,8 @@ export const PLAYER_AVATAR_FACES: Record<PlayerAvatarId, PlayerAvatarFace> = {
   shield: {
     id: 'shield',
     label: '战鼓',
-    tone: '#8a3a2a',
+    tone: 'linear-gradient(180deg, #bc4230 0%, #5e1a12 100%)',
+    src: avatarFileUrl('shield'),
     paths: [
       'M4.8 4.6h14.4v2.4H4.8z',
       'M6.2 7h11.6v10H6.2z',
@@ -89,7 +109,8 @@ export const PLAYER_AVATAR_FACES: Record<PlayerAvatarId, PlayerAvatarFace> = {
   crown: {
     id: 'crown',
     label: '号角',
-    tone: '#d4a017',
+    tone: 'linear-gradient(180deg, #dea82a 0%, #7e520e 100%)',
+    src: avatarFileUrl('crown'),
     paths: [
       'M3.2 16.6c2.4-1.4 6.6-2.4 10.6-1.2 2.4.6 4.6 2.2 5.4 4.4-2.6.2-5-.8-6.8-1.8-2.8-1.4-5.6-.6-9.2 1.4z',
       'M16.4 7.6c2.6.4 4.4 2.2 4.8 4.6-1.8-.2-3.4-1.2-4.8-2.4-.8-.8-1.4-1.6-1.4-2.6.5.1 1 .3 1.4.4z',
@@ -100,7 +121,8 @@ export const PLAYER_AVATAR_FACES: Record<PlayerAvatarId, PlayerAvatarFace> = {
   lance: {
     id: 'lance',
     label: '火焰',
-    tone: '#c45a1a',
+    tone: 'linear-gradient(180deg, #e25c20 0%, #76200c 100%)',
+    src: avatarFileUrl('lance'),
     paths: [
       'M12 2c.4 2.6-.8 3.8-1.4 5.6-.8 2.2.2 3.4 1.4 4.8 1.4-1.6 2.4-2.8 1.6-5 .6 1.4 1.8 2.4 1.4 4.6.8-1.2 1.8-2.8 1.2-4.8C18.8 10.2 20.2 13.4 20.2 16.4c0 3.4-3.6 5.8-8.2 5.8s-8.2-2.4-8.2-5.8c0-3.4 2.4-6.6 4.6-9 .4 1.8 1.6 3 1.2 4.8.8-1.6 1.8-3.2 1.4-5.6C10.8 5.4 12 3.4 12 2z',
     ],

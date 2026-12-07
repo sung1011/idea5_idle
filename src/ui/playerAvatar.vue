@@ -20,10 +20,13 @@ function faceOf(id: string | null | undefined) {
     :style="{ background: faceOf(props.id).tone }"
     aria-hidden="true"
   >
-    <svg viewBox="0 0 24 24">
-      <path v-for="(d, index) in faceOf(props.id).paths" :key="`p-${index}`" :d="d" fill="#fff8ee" />
-      <path v-for="(d, index) in faceOf(props.id).marks" :key="`m-${index}`" :d="d" :fill="faceOf(props.id).tone" />
-    </svg>
+    <span class="clip">
+      <img v-if="faceOf(props.id).src" :src="faceOf(props.id).src" alt="" draggable="false" />
+      <svg v-else viewBox="0 0 24 24">
+        <path v-for="(d, index) in faceOf(props.id).paths" :key="`p-${index}`" :d="d" fill="#fff8ee" />
+        <path v-for="(d, index) in faceOf(props.id).marks" :key="`m-${index}`" :d="d" :fill="faceOf(props.id).tone" />
+      </svg>
+    </span>
   </span>
 </template>
 
@@ -39,7 +42,25 @@ function faceOf(id: string | null | undefined) {
   border-radius: 50%;
   box-shadow:
     0 0 0 2px #4a3422,
-    inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+}
+
+.clip {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.clip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
 }
 
 .face::after {

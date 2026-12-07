@@ -80,7 +80,7 @@ onUnmounted(() => {
   align-items: flex-start;
   justify-content: center;
   padding: 72px 16px 24px;
-  background: rgba(8, 28, 14, 0.58);
+  background: var(--modal-mask-bg);
 }
 
 .box {
@@ -150,16 +150,29 @@ header .title {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-height: 0;
-  padding: 6px 4px;
+  padding: 10px 4px 7px;
   border-radius: 12px;
+  background: var(--cream);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
+}
+
+.avatars button :deep(.face) {
+  width: 44px;
+  height: 44px;
 }
 
 .avatars button.on {
-  background: var(--tab-on);
+  color: var(--ink);
+  background: linear-gradient(180deg, #fff2b2 0%, #f7c24e 100%);
+  border-color: var(--stroke);
+  box-shadow:
+    0 3px 0 var(--stroke-deep),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  opacity: 1;
+  filter: none;
 }
 
 .confirm {

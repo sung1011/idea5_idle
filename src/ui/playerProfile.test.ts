@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { PLAYER_AVATAR_IDS } from '../sim/createSave'
 import app from './app.vue?raw'
@@ -27,7 +28,7 @@ describe('player profile hud', () => {
     expect(app).toContain(':frame="bannerFrame"')
   })
 
-  it('edits name and avatar in a small sheet, not a full page', () => {
+  it('edits name and avatar in a small sheet, not a full page, with 128px webp emblems', () => {
     expect(sheet).toContain('class="mask"')
     expect(sheet).toContain('role="dialog"')
     expect(sheet).toContain('aria-label="玩家名字"')
@@ -35,10 +36,17 @@ describe('player profile hud', () => {
     expect(sheet).toContain('playerDisplayName(draftName')
     expect(sheet).not.toContain('class="page"')
     expect(playerAvatarList().map((face) => face.id)).toEqual([...PLAYER_AVATAR_IDS])
+    const urls = new Set<string>()
     for (const face of playerAvatarList()) {
       expect(face.paths.length).toBeGreaterThan(0)
       expect(face.label.length).toBeGreaterThan(0)
+      expect(face.src.length).toBeGreaterThan(0)
+      expect(urls.has(face.src)).toBe(false)
+      urls.add(face.src)
       expect(PLAYER_AVATAR_FACES[face.id]).toBe(face)
+      const buf = readFileSync(new URL(`../assets/playerAvatars/${face.id}.webp`, import.meta.url))
+      expect(buf.byteLength).toBeGreaterThan(400)
+      expect(buf.byteLength).toBeLessThan(12_000)
     }
   })
 })
