@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { assignedWorkers, currentSpeed, stationBottleneckText, stationConsumeGroups, stationCycleS } from '../sim/query'
+import {
+  assignedWorkers,
+  currentSpeed,
+  stationBottleneckText,
+  stationConsumeGroups,
+  stationCycleS,
+  stationLiveEfficiencyMul,
+} from '../sim/query'
 import { gatherStatusText, isGatherFrozen } from '../sim/gather'
 import { formatRemainClock } from '../sim/march'
 import { categoryPickOptions, selectedCategoryDef } from '../sim/stationProgress'
 import { stationWearView } from '../sim/stationWear'
-import { isEmptyHp, isWoundedHp, stationHpEfficiencyLabel, stationHpWorkMul } from '../sim/workshopHp'
+import { isEmptyHp, isWoundedHp, stationHpEfficiencyLabel } from '../sim/workshopHp'
 import { findCategory, ITEM_DEF, STATION_DEF, xpToNextLevel } from '../sim/tables'
 import type { CategoryId, StationId, Worker } from '../sim/types'
 import ActButton from './actButton.vue'
@@ -51,7 +58,7 @@ const duty = computed(() => crew.value[0] ?? null)
 const cycleS = computed(() => stationCycleS(game.save, props.stationId))
 const speed = computed(() => currentSpeed(game.save, props.stationId))
 const speedFactor = computed(() => (cycleS.value > 0 ? speed.value * cycleS.value : 0))
-const hpMul = computed(() => stationHpWorkMul(game.save, props.stationId))
+const hpMul = computed(() => stationLiveEfficiencyMul(game.save, props.stationId))
 const wear = computed(() => stationWearView(game.save, props.stationId))
 const hpLabel = computed(() => {
   const worker = duty.value

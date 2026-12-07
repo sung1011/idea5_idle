@@ -136,15 +136,15 @@ export function combatTimeoutS(rank: EnemyRank): number {
 
 export const WORKER_COMBAT_BY_TIER: Readonly<Record<QualityTier, CombatStats>> = {
   1: { hp: 24, atk: 4, spd: 5 },
-  2: { hp: 28, atk: 5, spd: 5 },
-  3: { hp: 32, atk: 6, spd: 4 },
-  4: { hp: 36, atk: 7, spd: 4 },
-  5: { hp: 42, atk: 8, spd: 4 },
-  6: { hp: 48, atk: 9, spd: 3 },
-  7: { hp: 54, atk: 10, spd: 3 },
-  8: { hp: 62, atk: 12, spd: 3 },
-  9: { hp: 72, atk: 14, spd: 3 },
-  10: { hp: 84, atk: 16, spd: 2 },
+  2: { hp: 40, atk: 6, spd: 4 },
+  3: { hp: 56, atk: 9, spd: 4 },
+  4: { hp: 78, atk: 13, spd: 4 },
+  5: { hp: 108, atk: 15, spd: 3 },
+  6: { hp: 150, atk: 22, spd: 3 },
+  7: { hp: 210, atk: 32, spd: 3 },
+  8: { hp: 290, atk: 32, spd: 2 },
+  9: { hp: 400, atk: 48, spd: 2 },
+  10: { hp: 560, atk: 72, spd: 2 },
 }
 
 /**

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { assignedCount, currentSpeed } from '../sim/query'
+import { assignedCount, currentSpeed, stationLiveEfficiencyMul } from '../sim/query'
 import { isGatherFrozen } from '../sim/gather'
-import { STATION_HP_EFFICIENCY_RESERVE, stationHpEfficiencyLabel, stationHpWorkMul } from '../sim/workshopHp'
+import { STATION_HP_EFFICIENCY_RESERVE, stationHpEfficiencyLabel } from '../sim/workshopHp'
 import type { StationId } from '../sim/types'
 import { useGameStore } from './gameStore'
 import { useVisualProgress } from './visualProgress'
@@ -31,7 +31,7 @@ const visual = useVisualProgress(() => ({
   wrap: true,
 }))
 const pct = computed(() => Math.min(100, Math.max(0, visual.value * 100)))
-const eff = computed(() => stationHpEfficiencyLabel(stationHpWorkMul(game.save, props.stationId)))
+const eff = computed(() => stationHpEfficiencyLabel(stationLiveEfficiencyMul(game.save, props.stationId)))
 const tone = computed(() => stationProgressStyle(props.stationId))
 const halted = computed(() => stalled.value || assigned.value <= 0)
 </script>

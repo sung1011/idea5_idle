@@ -1,3 +1,4 @@
+import { restingWorkers } from './assign'
 import { isWorkerInBeastPvp } from './beastPvpQuery'
 import { isWorkerInHerbPvp } from './herbPvpQuery'
 import { isWorkerMobilizing } from './mobilizeQuery'
@@ -5,13 +6,20 @@ import { fillWorkerHp } from './combat'
 import { starterGuideFuseAttr } from './encounters'
 import { sendWorkerToRestTail, unloadFood } from './food'
 import { mainlineStepOf } from './mainlineQuest'
+import { FUSE_ZEAL_DURATION_S } from './potions'
 import { clearWorkerNew, findWorker, spawnWorkerWith } from './recruit'
 import { workerFromTotalXp, workerTotalXp } from './workerLevel'
 import { roll01 } from './rng'
 import { QUALITY_MAX, workerQualityDef } from './tables'
-import { rollWorkerName, rollWorkerRace, workerRaceLabel } from './workerRace'
+import {
+  isWorkerRaceId,
+  isWorkerRaceUnlocked,
+  rollWorkerName,
+  unlockedWorkerRacePool,
+  workerRaceLabel,
+} from './workerRace'
 import { applyFuseRaceUnlocks } from './workerRaceUnlock'
-import type { ActionResult, QualityTier, Save, Worker } from './types'
+import type { ActionResult, QualityTier, Save, Worker, WorkerRaceId } from './types'
 
 /**
  * 同阶合成大成功：保底先升一阶，再按原料档掷一次，中了结果再高一阶。
@@ -25,6 +33,8 @@ import type { ActionResult, QualityTier, Save, Worker } from './types'
 export const FUSE_JACKPOT_RATE_LOW = 0.12
 export const FUSE_JACKPOT_RATE_MID = 0.08
 export const FUSE_JACKPOT_RATE_HIGH = 0.03
+export const MIN_BATCH_WORKFORCE = 6
+export const FUSE_INHERIT_RATE = 0.8
 
 export const FUSE_JACKPOT_RATE_BY_TIER: Record<QualityTier, number | null> = {
   1: FUSE_JACKPOT_RATE_LOW,
@@ -69,6 +79,43 @@ export function isFuseTaught(save: Pick<Save, 'guideQuestStep' | 'guideQuestSkip
   return (save.guideQuestSkipped ?? []).includes('fuse')
 }
 
+/** 仅在新手喂药引导步（potionUse）完成或跳过前保留合成 1 血；日常合成直接满血登场。 */
+export function isTutorialFuseWeakPhase(save: Pick<Save, 'guideQuestStep' | 'guideQuestSkipped'>): boolean {
+  const potionUseAt = mainlineStepOf('potionUse')
+  if (potionUseAt <= 0) return false
+  if ((save.guideQuestSkipped ?? []).includes('potionUse')) return false
+  const step =
+    typeof save.guideQuestStep === 'number' && Number.isFinite(save.guideQuestStep)
+      ? Math.floor(save.guideQuestStep)
+      : 1
+  return step <= potionUseAt
+}
+
+/** 单次掷骰：中间 80%（[0.1, 0.9)）继承父母已解锁种族（各 40%），两端 20%（[0, 0.1) ∪ [0.9, 1)）在已解锁图鉴池均匀变异。 */
+export function rollFuseWorkerRace(
+  save: Save,
+  raceA?: WorkerRaceId | null,
+  raceB?: WorkerRaceId | null,
+): WorkerRaceId {
+  const pool = unlockedWorkerRacePool(save)
+  const r = Math.min(0.999999, Math.max(0, roll01(save)))
+  const edge = (1 - FUSE_INHERIT_RATE) / 2 // 0.1
+  const validA = isWorkerRaceId(raceA) && isWorkerRaceUnlocked(save, raceA) ? raceA : null
+  const validB = isWorkerRaceId(raceB) && isWorkerRaceUnlocked(save, raceB) ? raceB : null
+  if (r >= edge && r < 1 - edge && (validA || validB)) {
+    if (validA && validB) return r < 0.5 ? validA : validB
+    return (validA ?? validB)!
+  }
+  const mutT =
+    r < edge
+      ? (r / edge) * 0.5
+      : r >= 1 - edge
+        ? 0.5 + ((r - (1 - edge)) / edge) * 0.5
+        : r
+  const index = Math.min(pool.length - 1, Math.max(0, Math.floor(mutT * pool.length)))
+  return pool[index] ?? pool[0] ?? 'orc'
+}
+
 function stripSlots(save: Save, worker: Worker): void {
   if (worker.foodSlot) unloadFood(save, worker.id)
 }
@@ -80,7 +127,7 @@ function fusePairAt(save: Save, a: Worker, b: Worker): ActionResult {
   stripSlots(save, b)
   const rolled = rolledFuseTier(save, a.qualityTier)
   const nextTier = rolled.tier
-  const race = rollWorkerRace(save)
+  const race = rollFuseWorkerRace(save, a.race, b.race)
   const givenName = rollWorkerName(save, race)
   const pinned = starterGuideFuseAttr(save)
   const keptAttrs = pinned ? [pinned] : a.combatAttrs
@@ -95,7 +142,15 @@ function fusePairAt(save: Save, a: Worker, b: Worker): ActionResult {
   worker.xp = progress.xp
   fillWorkerHp(worker, undefined, save)
   worker.fatigueDebt = 0
-  worker.hp = 1
+  if (isTutorialFuseWeakPhase(save)) {
+    worker.hp = 1
+  } else {
+    worker.hp = worker.hpMax
+    worker.potion = {
+      ...worker.potion,
+      zealUntil: save.elapsedS + FUSE_ZEAL_DURATION_S,
+    }
+  }
   worker.assignment = null
   sendWorkerToRestTail(save, worker.id)
   const quality = workerQualityDef(nextTier)
@@ -132,7 +187,7 @@ function fieldBlock(save: Save, a: Worker, b: Worker): ActionResult | null {
   return null
 }
 
-/** 两人都在营地、同档、未满档。消耗两人，产出 1 个至少高一档的新人，排到营地队尾，1 血。大成功再高一档。主线还没教合成时不能合。 */
+/** 两人都在营地、同档、未满档。消耗两人，产出 1 个至少高一档的新人，排到营地队尾。主线还没教合成时不能合。 */
 export function fuseWorkers(save: Save, workerIdA: string, workerIdB: string): ActionResult {
   if (!isFuseTaught(save)) return { ok: false, reason: FUSE_NOT_TAUGHT_REASON }
   if (!workerIdA || !workerIdB) return { ok: false, reason: '请选两个同品质苦工' }
@@ -159,7 +214,86 @@ export function canFuseRestWorkers(save: Save, workerIdA: string, workerIdB: str
   return fusePairReady(a, b) == null
 }
 
-/** 营地同档合成。新人 HP 为 1，留在营地队尾。有人在岗则拒绝。 */
+/** 营地同档合成。有人在岗则拒绝。 */
 export function fuseRestWorkers(save: Save, workerIdA: string, workerIdB: string): ActionResult {
   return fuseWorkers(save, workerIdA, workerIdB)
+}
+
+function eligibleBatchCampWorkers(save: Save): Worker[] {
+  return restingWorkers(save).filter(
+    (w) =>
+      w.guest !== true &&
+      !w.id.startsWith('assist-') &&
+      !isWorkerMobilizing(save, w.id) &&
+      w.qualityTier < QUALITY_MAX,
+  )
+}
+
+function totalRosterCount(save: Save): number {
+  return save.workers.filter((w) => w.guest !== true && !w.id.startsWith('assist-')).length
+}
+
+/** 当前一键合成在不跌破最低劳动力（默认 6 人）前提下，首轮至少可合的对数。 */
+export function batchFusePairCount(save: Save, minWorkforce = MIN_BATCH_WORKFORCE): number {
+  if (!isFuseTaught(save)) return 0
+  const quota = Math.max(0, totalRosterCount(save) - Math.max(1, Math.floor(minWorkforce)))
+  if (quota <= 0) return 0
+  const counts = new Map<QualityTier, number>()
+  for (const w of eligibleBatchCampWorkers(save)) {
+    counts.set(w.qualityTier, (counts.get(w.qualityTier) ?? 0) + 1)
+  }
+  let pairs = 0
+  for (const n of counts.values()) pairs += Math.floor(n / 2)
+  return Math.min(quota, pairs)
+}
+
+/** 营地一键批量合成：从低品质起自动成对合成，保留至少 minWorkforce（默认 6）名总劳动力防产线断档。 */
+export function batchFuseRestWorkers(save: Save, minWorkforce = MIN_BATCH_WORKFORCE): ActionResult {
+  if (!isFuseTaught(save)) return { ok: false, reason: FUSE_NOT_TAUGHT_REASON }
+  const floor = Math.max(1, Math.floor(minWorkforce))
+  if (totalRosterCount(save) <= floor) {
+    return { ok: false, reason: `总苦工不超过 ${floor} 人时请手动拖拽合成，以免工坊缺人` }
+  }
+  let mergedCount = 0
+  let highestTier: QualityTier = 1
+  let bestWorker: Worker | null = null
+  let anyJackpot = false
+
+  while (totalRosterCount(save) > floor) {
+    const camp = eligibleBatchCampWorkers(save)
+    const byTier = new Map<QualityTier, Worker[]>()
+    for (const w of camp) {
+      const list = byTier.get(w.qualityTier) ?? []
+      list.push(w)
+      byTier.set(w.qualityTier, list)
+    }
+    let pickedPair: [Worker, Worker] | null = null
+    for (let t = 1 as QualityTier; t < QUALITY_MAX; t = (t + 1) as QualityTier) {
+      const group = byTier.get(t)
+      if (group && group.length >= 2) {
+        pickedPair = [group[0]!, group[1]!]
+        break
+      }
+    }
+    if (!pickedPair) break
+    const beforeIds = new Set(save.workers.map((w) => w.id))
+    const res = fuseWorkers(save, pickedPair[0].id, pickedPair[1].id)
+    if (!res.ok) break
+    mergedCount += 1
+    if (res.fuseJackpot) anyJackpot = true
+    const created = save.workers.find((w) => !beforeIds.has(w.id)) ?? null
+    if (created && created.qualityTier >= highestTier) {
+      highestTier = created.qualityTier
+      bestWorker = created
+    }
+  }
+
+  if (mergedCount <= 0) return { ok: false, reason: '营地没有可配对的同品质空闲苦工' }
+  const quality = workerQualityDef(highestTier)
+  const raceName = bestWorker ? workerRaceLabel(bestWorker.race) || '苦工' : '苦工'
+  return {
+    ok: true,
+    message: `一键合成 ${mergedCount} 次，最高升至${quality.label}·${raceName}`,
+    ...(anyJackpot ? { fuseJackpot: true } : {}),
+  }
 }

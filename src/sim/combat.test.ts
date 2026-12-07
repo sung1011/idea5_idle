@@ -483,6 +483,10 @@ describe('combat timeline', () => {
   })
 })
 
+function starterArtisans(save: Save, attrs: readonly CombatAttrId[]) {
+  return [spawnWorkerWith(save, 1, 'artisan', attrs), spawnWorkerWith(save, 1, 'artisan', attrs)]
+}
+
 function midArtisans(save: Save, attrs: readonly CombatAttrId[]) {
   return [spawnWorkerWith(save, 5, 'artisan', attrs), spawnWorkerWith(save, 5, 'artisan', attrs)]
 }
@@ -500,11 +504,12 @@ describe('combat duration targets', () => {
   function run(
     enc: EnemyEncounter,
     attrs: readonly CombatAttrId[],
+    tier: 'starter' | 'mid' = 'starter',
     now = 1_000_000,
   ): { combat: EnemyCombat; elapsedS: number } {
     const save = keepStationsOpen(createSave())
     putEnemy(save, enc)
-    const party = midArtisans(save, attrs)
+    const party = tier === 'mid' ? midArtisans(save, attrs) : starterArtisans(save, attrs)
     enc.targetRuleId = 'lowestHp'
     const combat = beginEnemyCombat(enc, party, now)
     expect(combat.timeoutAt - combat.startedAt).toBe(combatTimeoutS(enc.enemyRank) * 1000)
@@ -512,29 +517,37 @@ describe('combat duration targets', () => {
     return { combat, elapsedS: combatElapsedS(combat) }
   }
 
-  it('makes a faster harder minion drop two mid workers before they finish', () => {
+  it('drops two un-countered starter white workers on a non-tutorial minion, while mid purple workers win', () => {
     const enc = testEnemy({
       quality: 'green',
       enemyRank: 'minion',
       weaknesses: ['fire', 'ice'],
       revealedWeaknesses: [],
     })
-    const { combat } = run(enc, noMatch)
+    const { combat } = run(enc, noMatch, 'starter')
     expect(combat.enemy.atk).toBe(enemyCombatStats('green', 'minion').atk)
     expect(combat.enemy.spd).toBe(enemyCombatStats('green', 'minion').spd)
     expect(combat.outcome).toBe('lose')
     expect(combat.logs.some((row) => row.text.includes('超时') || row.text.includes('倒下'))).toBe(true)
     expect(combat.enemy.hp).toBeGreaterThan(0)
+
+    const midEnc = testEnemy({
+      quality: 'green',
+      enemyRank: 'minion',
+      weaknesses: ['fire', 'ice'],
+      revealedWeaknesses: [],
+    })
+    expect(run(midEnc, noMatch, 'mid').combat.outcome).toBe('win')
   })
 
-  it('makes a faster harder elite drop two mid workers before they finish', () => {
+  it('makes an elite drop two un-countered starter workers before they finish', () => {
     const enc = testEnemy({
       quality: 'green',
       enemyRank: 'elite',
       weaknesses: ['fire', 'ice', 'dark'],
       revealedWeaknesses: [],
     })
-    const { combat } = run(enc, noMatch)
+    const { combat } = run(enc, noMatch, 'starter')
     expect(combat.enemy.atk).toBe(enemyCombatStats('green', 'elite').atk)
     expect(combat.enemy.spd).toBe(enemyCombatStats('green', 'elite').spd)
     expect(combat.outcome).toBe('lose')
@@ -542,27 +555,27 @@ describe('combat duration targets', () => {
     expect(combat.enemy.hp).toBeGreaterThan(0)
   })
 
-  it('makes a boss wipe two mid workers who miss every weakness', () => {
+  it('makes a boss wipe two starter workers who miss every weakness', () => {
     const enc = testEnemy({
       quality: 'orange',
       enemyRank: 'boss',
       weaknesses: bossWeak,
       revealedWeaknesses: [],
     })
-    const { combat } = run(enc, noMatch)
+    const { combat } = run(enc, noMatch, 'starter')
     expect(combat.outcome).toBe('lose')
     expect(combat.logs.some((row) => row.text.includes('超时') || row.text.includes('倒下'))).toBe(true)
     expect(combat.enemy.hp).toBeGreaterThan(0)
   })
 
-  it('still drops two mid workers on a boss even with a ×1.2 weakness', () => {
+  it('still drops two starter workers on a boss even with a ×1.2 weakness', () => {
     const enc = testEnemy({
       quality: 'orange',
       enemyRank: 'boss',
       weaknesses: bossWeak,
       revealedWeaknesses: [],
     })
-    const { combat } = run(enc, oneHit)
+    const { combat } = run(enc, oneHit, 'starter')
     expect(combat.enemy.atk).toBe(enemyCombatStats('orange', 'boss').atk)
     expect(combat.enemy.spd).toBe(enemyCombatStats('orange', 'boss').spd)
     expect(combat.outcome).toBe('lose')

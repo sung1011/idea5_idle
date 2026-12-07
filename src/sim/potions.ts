@@ -103,14 +103,29 @@ export function anyWorkerHasPotionBuff(save: Save): boolean {
   return save.workers.some((worker) => workerActivePotionIds(worker, save.elapsedS).length > 0)
 }
 
-/** 在岗这名苦工的工作效率。嗜血 ×1.5、狂兽油 ×2 叠乘，赶工粉把周期缩短 40%。 */
+export const FUSE_ZEAL_DURATION_S = 120
+export const FUSE_ZEAL_SPEED_MUL = 1.3
+
+/** 在岗这名苦工的工作效率。嗜血 ×1.5、狂兽油 ×2、新晋战意 ×1.3 叠乘，赶工粉把周期缩短 40%。 */
 export function workerWorkSpeedMul(worker: Worker, elapsedS: number): number {
   const buff = worker.potion
   if (!buff) return 1
   let mul = 1
   if (isActiveUntil(buff.stimUntil, elapsedS)) mul *= STIM_SPEED_MUL
   if (isActiveUntil(buff.beastOilUntil, elapsedS)) mul *= BEAST_OIL_SPEED_MUL
+  if (isActiveUntil(buff.zealUntil, elapsedS)) mul *= FUSE_ZEAL_SPEED_MUL
   if (buff.rush) mul *= 1 / (1 - RUSH_CYCLE_CUT)
+  return mul
+}
+
+/** 在岗苦工的新晋战意效率倍率（用于站卡/详情效率百分比展示）。 */
+export function stationZealSpeedMul(save: Save, stationId: StationId): number {
+  const crew = assignedWorkers(save, stationId)
+  if (!crew.length) return 1
+  let mul = 1
+  for (const worker of crew) {
+    if (isActiveUntil(worker.potion?.zealUntil, save.elapsedS)) mul *= FUSE_ZEAL_SPEED_MUL
+  }
   return mul
 }
 
@@ -393,6 +408,7 @@ export function applyPotionTicks(save: Save): void {
     }
     if (buff.stimUntil != null && t >= buff.stimUntil) buff.stimUntil = null
     if (buff.beastOilUntil != null && t >= buff.beastOilUntil) buff.beastOilUntil = null
+    if (buff.zealUntil != null && t >= buff.zealUntil) buff.zealUntil = null
   }
 }
 

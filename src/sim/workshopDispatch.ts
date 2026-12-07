@@ -45,6 +45,17 @@ export function manualQualityOutputMul(qualityTier: number): number {
   return tier
 }
 
+export const AUTO_QUALITY_SPEED_STEP = 0.08
+
+/** 自动线按在岗苦工品质提供 +8%/档 熟练度加速（白 100% → 彩 172%）；手动线走产量乘区不叠此项。 */
+export function autoQualitySpeedMul(save: Save, stationId: StationId): number {
+  if (!save.stations[stationId]?.auto) return 1
+  const worker = assignedWorkers(save, stationId)[0]
+  if (!worker) return 1
+  const tier = Number.isFinite(worker.qualityTier) ? Math.max(1, Math.floor(worker.qualityTier)) : 1
+  return 1 + (tier - 1) * AUTO_QUALITY_SPEED_STEP
+}
+
 /** 手动一轮的产出按在岗苦工品质相乘。白档 ×1，和自动线一样。自动线不改数量。 */
 export function applyManualQualityOutput(save: Save, stationId: StationId, lots: ItemLot[]): void {
   if (save.stations[stationId].auto) return

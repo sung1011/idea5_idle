@@ -15,7 +15,7 @@ import {
   stationSpeed,
   type IoRule,
 } from './tables'
-import { stationPotionSpeedMul } from './potions'
+import { stationPotionSpeedMul, stationZealSpeedMul } from './potions'
 import { isWorkerInBeastPvp } from './beastPvpQuery'
 import {
   forgeCycleMul,
@@ -30,6 +30,8 @@ import {
 import { assignedToolWeight } from './tools'
 import { inscriptionRecipes } from './tables'
 import { earlyHerbAlchemyCycleMul } from './earlyCraft'
+import { autoQualitySpeedMul } from './workshopDispatch'
+import { stationHpWorkMul } from './workshopHp'
 import type { Hint, ItemId, Save, StationId } from './types'
 
 export { assignedWorkers }
@@ -61,8 +63,18 @@ export function currentSpeed(save: Save, stationId: StationId, now = Date.now())
     stationTechSpeedMul(save, stationId) *
     stationConflictMul(save, stationId) *
     stationPotionSpeedMul(save, stationId) *
+    autoQualitySpeedMul(save, stationId) *
     soloStaffMul(save, stationId) *
     groupStaffSpeedMul(save, stationId)
+  )
+}
+
+/** 站卡与站点详情展示的实时在岗效率倍率（体力状态 × 自动线品质熟练度 × 新晋战意）。 */
+export function stationLiveEfficiencyMul(save: Save, stationId: StationId): number {
+  return (
+    stationHpWorkMul(save, stationId) *
+    autoQualitySpeedMul(save, stationId) *
+    stationZealSpeedMul(save, stationId)
   )
 }
 

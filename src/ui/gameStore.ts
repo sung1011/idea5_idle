@@ -59,6 +59,7 @@ import { showKnightXpPop } from './knightXpToast'
 import { clearPotionSlot, installPotionSlot } from '../sim/potionSlots'
 import { potionSlotItem, usePotionSlot } from '../sim/potions'
 import { selectRestFood, takeRestEatNotices } from '../sim/food'
+import { batchFuseRestWorkers } from '../sim/fuse'
 import { recruitWorker, clearWorkerNew } from '../sim/recruit'
 import { selectStationCategory } from '../sim/stationProgress'
 import type { RunePickMap } from '../sim/runes'
@@ -343,6 +344,7 @@ export const useGameStore = defineStore('game', () => {
       else offerFreshAssign(before)
       return result
     },
+    batchFuse: () => apply((s) => batchFuseRestWorkers(s)),
     selectRestFood: (itemId: FoodItemId | null) => apply((s) => selectRestFood(s, itemId)),
     installPotionSlot: (index: number, itemId: ItemId) => apply((s) => installPotionSlot(s, index, itemId)),
     installPotion: (index: number, itemId: PotionItemId) => apply((s) => installPotionSlot(s, index, itemId)),

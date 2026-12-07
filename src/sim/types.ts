@@ -121,6 +121,8 @@ export type WorkerPotionBuff = {
   beastOilUntil?: number | null
   renewUntil?: number | null
   renewNextAt?: number | null
+  /** 合成新晋战意截止游戏秒（工坊速度 ×1.3）。 */
+  zealUntil?: number | null
   /** 下一轮干活耗时缩短 40%。 */
   rush?: boolean
   /** 下一轮成功产出的倍率。 */

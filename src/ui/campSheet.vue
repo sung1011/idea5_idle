@@ -2,6 +2,7 @@
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { bankQty } from '../sim/bank'
 import { campDockCount } from '../sim/campDock'
+import { batchFusePairCount, isFuseTaught } from '../sim/fuse'
 import { guideFuseCue, isGuideQuestFlash } from '../sim/guideQuest'
 import { isModuleUnlocked, moduleLockedTip, moduleNoticeOn } from '../sim/moduleUnlock'
 import { equippedCampDeco } from '../sim/monsterCodex'
@@ -84,6 +85,8 @@ const recruitFree = computed(() => recruitFreeLeft.value > 0)
 const recruitPrice = computed(() => recruitCost(game.save))
 const recruitOffer = computed(() => recruitOfferLabel(game.save))
 const canRecruit = computed(() => recruitFree.value || game.save.diamonds >= recruitPrice.value)
+const fuseUnlocked = computed(() => isFuseTaught(game.save))
+const batchPairs = computed(() => batchFusePairCount(game.save))
 const foodBand = computed(() => {
   const id = game.save.restFoodId
   return restFoodBand(id, id ? bankQty(game.save, id) : 0)
@@ -502,7 +505,7 @@ onUnmounted(() => {
         <header class="head">
           <h2>营地 · 可派 {{ dispatchCount }}<span v-if="campDeco" class="deco"> · {{ campDeco }}</span></h2>
         </header>
-        <div class="actions">
+        <div class="actions" :class="{ 'with-batch': fuseUnlocked }">
           <button
             type="button"
             class="food"
@@ -516,6 +519,18 @@ onUnmounted(() => {
               <path d="M8 10c.4-2 1.6-3 2.4-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
             </svg>
             伙食 · {{ foodLabel }}
+          </button>
+          <button
+            v-if="fuseUnlocked"
+            type="button"
+            class="batch-merge"
+            :class="{ off: batchPairs <= 0 }"
+            :disabled="batchPairs <= 0"
+            :aria-label="batchPairs > 0 ? `一键合成 · 可合 ${batchPairs} 对` : '一键合成 · 保底留 6 人'"
+            @click="game.batchFuse()"
+          >
+            <span class="batch-title">一键合成</span>
+            <span class="batch-sub">{{ batchPairs > 0 ? `可合 ${batchPairs} 对` : '保底 6 人' }}</span>
           </button>
           <button
             type="button"
@@ -1074,6 +1089,47 @@ h2 {
   grid-template-columns: 1fr 1.15fr;
   gap: 8px;
   margin: 0 0 8px;
+}
+
+.actions.with-batch {
+  grid-template-columns: 1fr 0.85fr 1.1fr;
+}
+
+.batch-merge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 6px 6px;
+  border: 2px solid #8a4b0c;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffd46a, #e28d22);
+  color: #3d1d04;
+  box-shadow:
+    0 3px 0 #703906,
+    inset 0 1px 0 rgba(255, 250, 224, 0.85);
+}
+
+.batch-merge.off,
+.batch-merge:disabled {
+  opacity: 0.55;
+  filter: grayscale(0.25);
+  box-shadow: 0 2px 0 rgba(72, 42, 16, 0.35);
+}
+
+.batch-title {
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.batch-sub {
+  font-size: 10px;
+  font-weight: 800;
+  opacity: 0.88;
+  line-height: 1.1;
 }
 
 .food,
