@@ -17,6 +17,7 @@ import {
 } from '../sim/combat'
 import { allMobilizeCandidates, mobilizationView, workerMobilizeStatus } from '../sim/mobilize'
 import { bestCombatEmergencyPotion, unclaimedPveLootCount } from '../sim/combatAid'
+import { MARKET_GOLD_SUPPLIES } from '../sim/travelingMerchant'
 import { encounterMobilization } from '../sim/mobilizeQuery'
 import { combatPhaseOf, encounterMarchCaption, formatRemainClock } from '../sim/march'
 import { createAssistWorker, pickCombatCandidates } from '../sim/combatAssist'
@@ -586,6 +587,25 @@ function timedLine(enc: Encounter) {
     <div v-if="isDungeonTab" class="dungeon-meta">
       <span>{{ dungeonAttemptLabel }}</span>
     </div>
+    <div v-if="currentTab === 'market'" class="gold-stall" aria-label="集市军需直购">
+      <span class="stall-title">军需直购</span>
+      <button
+        type="button"
+        class="stall-btn"
+        :disabled="game.save.gold < MARKET_GOLD_SUPPLIES.greenRecruit.priceGold"
+        @click="game.buyMarketSupply('greenRecruit')"
+      >
+        {{ MARKET_GOLD_SUPPLIES.greenRecruit.label }} · 🪙{{ MARKET_GOLD_SUPPLIES.greenRecruit.priceGold }}
+      </button>
+      <button
+        type="button"
+        class="stall-btn"
+        :disabled="game.save.gold < MARKET_GOLD_SUPPLIES.herbProbe.priceGold"
+        @click="game.buyMarketSupply('herbProbe')"
+      >
+        {{ MARKET_GOLD_SUPPLIES.herbProbe.label }} · 🪙{{ MARKET_GOLD_SUPPLIES.herbProbe.priceGold }}
+      </button>
+    </div>
 
     <div class="board">
       <article v-for="(enc, i) in boardEncounters" :key="enc.id" class="card" :class="cardClass(enc)">
@@ -943,6 +963,39 @@ function timedLine(enc: Encounter) {
 
 .aid-btn:disabled {
   opacity: 0.62;
+}
+
+.gold-stall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1.5px solid #c99d55;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 248, 228, 0.94), rgba(244, 228, 194, 0.92));
+}
+
+.stall-title {
+  margin-right: auto;
+  color: #5c3711;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.stall-btn {
+  min-height: 29px;
+  padding: 3px 9px;
+  border: 1.5px solid #a8701a;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f8c654 0%, #d89220 100%);
+  color: #2f1804;
+  font-size: 11.5px;
+  font-weight: 900;
+}
+
+.stall-btn:disabled {
+  opacity: 0.55;
 }
 
 .board-nav {

@@ -94,7 +94,13 @@ import {
   type TreasureRefreshPay,
 } from '../sim/treasureMine'
 import { claimGuideQuest, ensureGuidePotionCampTarget, guideClaimNotice, markGuideQuestRuneOpened } from '../sim/guideQuest'
-import { deliverTravelingMerchant, markTravelingMerchantSeen } from '../sim/travelingMerchant'
+import {
+  buyMarketGoldSupply,
+  buyTravelingMerchantGoldGood,
+  deliverTravelingMerchant,
+  markTravelingMerchantSeen,
+  type MarketGoldSupplyId,
+} from '../sim/travelingMerchant'
 import {
   claimMonsterProgress,
   equipMonsterCosmetic,
@@ -110,7 +116,17 @@ import { tapWorkshopStation } from '../sim/stations'
 import { PLAYABLE_STATION_IDS, type FoodItemId } from '../sim/tables'
 import { tick } from '../sim/tick'
 import { takeWorkshopHpEfficiencyTip } from '../sim/workshopHp'
-import type { ActionResult, BountyTarget, CategoryId, ItemId, PotionItemId, Save, StationId, Worker } from '../sim/types'
+import type {
+  ActionResult,
+  BountyTarget,
+  CategoryId,
+  ItemId,
+  MerchantGoldGoodId,
+  PotionItemId,
+  Save,
+  StationId,
+  Worker,
+} from '../sim/types'
 import { pushCombatLogTip } from './encounterTips'
 import { pushFloatTip } from './floatTips'
 import { announceFuseJackpot } from './fuseJackpotFlash'
@@ -614,6 +630,16 @@ export const useGameStore = defineStore('game', () => {
     gmSummonTravelingMerchant: () => apply(gmSummonTravelingMerchant),
     deliverTravelingMerchant: () => apply(deliverTravelingMerchant),
     markTravelingMerchantSeen: () => apply(markTravelingMerchantSeen),
+    buyMerchantGoldGood: (goodId: MerchantGoldGoodId) => {
+      const res = apply((s) => buyTravelingMerchantGoldGood(s, goodId))
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
+    buyMarketSupply: (supplyId: MarketGoldSupplyId) => {
+      const res = apply((s) => buyMarketGoldSupply(s, supplyId))
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
     markAllRead: () => apply(markAllRead),
     researchNextTech: () => apply(researchNextTech),
     researchTech: (techId: string) => apply((s) => researchTech(s, techId)),

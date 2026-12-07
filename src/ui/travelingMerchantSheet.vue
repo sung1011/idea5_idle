@@ -3,7 +3,11 @@ import { computed } from 'vue'
 import { bankQty } from '../sim/bank'
 import { ITEM_DEF } from '../sim/tables'
 import type { ItemId } from '../sim/types'
-import { travelingMerchantGaps, travelingMerchantLine } from '../sim/travelingMerchant'
+import {
+  merchantGoldShopViews,
+  travelingMerchantGaps,
+  travelingMerchantLine,
+} from '../sim/travelingMerchant'
 import { MERCHANT_FACE } from './merchantFace'
 import { useGameStore } from './gameStore'
 
@@ -16,6 +20,7 @@ const gaps = computed(() => travelingMerchantGaps(game.save))
 const gapText = computed(() => gaps.value.map((gap) => `${ITEM_DEF[gap.itemId].label}×${gap.short}`).join('、'))
 const canDeliver = computed(() => !!order.value && gaps.value.length === 0)
 const buttonLabel = computed(() => (canDeliver.value ? '交付' : `还差 ${gapText.value}`))
+const goldGoods = computed(() => merchantGoldShopViews(game.save))
 
 function haveOf(itemId: ItemId): number {
   return bankQty(game.save, itemId)
@@ -54,6 +59,28 @@ function onDeliver() {
         </li>
       </ul>
     </article>
+    <section class="gold-shop" aria-label="金币精选货架">
+      <div class="shop-head">
+        <h2>金币精选货架</h2>
+        <span>当前 🪙 {{ game.save.gold }}</span>
+      </div>
+      <ul class="shop-grid">
+        <li v-for="good in goldGoods" :key="good.id" class="shop-item" :class="{ sold: good.left <= 0 }">
+          <div class="shop-copy">
+            <b>{{ good.title }} <small>剩{{ good.left }}/{{ good.limitPerVisit }}</small></b>
+            <span>{{ good.detail }}</span>
+          </div>
+          <button
+            type="button"
+            class="shop-buy"
+            :disabled="!good.affordable"
+            @click="game.buyMerchantGoldGood(good.id)"
+          >
+            {{ good.left <= 0 ? '售罄' : `🪙 ${good.priceGold}` }}
+          </button>
+        </li>
+      </ul>
+    </section>
     <footer>
       <p class="reward">钻石 ×{{ order.diamonds }}</p>
       <button type="button" class="deliver" :disabled="!canDeliver" @click="onDeliver">
@@ -68,9 +95,10 @@ function onDeliver() {
   position: fixed;
   inset: 0;
   z-index: 40;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   padding: calc(18px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
   background:
     radial-gradient(circle at 50% 0, rgba(255, 236, 196, 0.35), transparent 42%),
@@ -97,15 +125,15 @@ function onDeliver() {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 24px;
 }
 
 .portrait {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 92px;
-  height: 92px;
+  width: 78px;
+  height: 78px;
   border: 4px solid #f4ead2;
   border-radius: 50%;
   box-shadow:
@@ -114,42 +142,58 @@ function onDeliver() {
 }
 
 .portrait svg {
-  width: 64px;
-  height: 64px;
+  width: 54px;
+  height: 54px;
 }
 
 .speech {
   margin: 0;
-  padding: 12px 14px;
+  padding: 10px 14px;
   border-radius: 14px 14px 14px 4px;
   background: #f6efe2;
   color: #3a2414;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
-.order {
+.order,
+.gold-shop {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin: 0;
-  padding: 14px;
+  padding: 12px 14px;
   border: 3px solid #5c3a1e;
   border-radius: 16px;
   background: #f3e2c0;
   color: #3a2414;
 }
 
-.order h2 {
+.order h2,
+.shop-head h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
 }
 
-.order ul {
+.shop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.shop-head span {
+  font-size: 12px;
+  font-weight: 900;
+  color: #7c4b14;
+}
+
+.order ul,
+.shop-grid {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -160,7 +204,7 @@ function onDeliver() {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 7px 10px;
   border-radius: 10px;
   background: rgba(255, 248, 230, 0.72);
 }
@@ -170,22 +214,79 @@ function onDeliver() {
   font-weight: 800;
 }
 
+.shop-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 249, 234, 0.85);
+}
+
+.shop-item.sold {
+  opacity: 0.6;
+}
+
+.shop-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.shop-copy b {
+  font-size: 13px;
+}
+
+.shop-copy b small {
+  margin-left: 4px;
+  color: #845826;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.shop-copy span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b4c2a;
+}
+
+.shop-buy {
+  flex: 0 0 auto;
+  min-width: 78px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1.5px solid #9e6514;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #f3b33a 0%, #cf8416 100%);
+  color: #2c1704;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.shop-buy:disabled {
+  border-color: #8d8274;
+  background: #b8afa2;
+  color: #5b5349;
+}
+
 footer {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   margin-top: auto;
 }
 
 .reward {
   margin: 0;
   text-align: center;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 900;
 }
 
 .deliver {
-  min-height: 48px;
+  min-height: 46px;
   border: none;
   border-radius: 12px;
   background: #1f7a4a;

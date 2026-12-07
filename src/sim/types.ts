@@ -812,6 +812,8 @@ export type TravelingMerchantOrder = {
   diamonds: number
 }
 
+export type MerchantGoldGoodId = 'greenRecruit' | 'herbProbe' | 'rarePotion' | 'rareRune'
+
 /**
  * 工坊限时商人。时间都是 `elapsedS`。
  * 不在场时 `until` 与 `order` 为空，`nextCheckAt` 是下一次必出或掷骰。
@@ -822,6 +824,8 @@ export type TravelingMerchantState = {
   until: number | null
   unseen: boolean
   order: TravelingMerchantOrder | null
+  /** 本趟到访已在金币货架买过的次数，下次到访重置。 */
+  goldShopBought?: Partial<Record<MerchantGoldGoodId, number>>
 }
 
 export type Save = {
