@@ -1,6 +1,7 @@
 import { addToBank, bankQty, takeFromBank } from './bank'
 import { roll01 } from './rng'
 import { moduleLockedTip } from './moduleUnlock'
+import { pickFocusedFromPool } from './stationFocus'
 import { isStationUnlocked } from './stationUnlock'
 import {
   inscriptionRecipes,
@@ -166,9 +167,10 @@ export function hasInsightRune(fighters: readonly Pick<CombatFighter, 'runeId'>[
 
 export function rollInscriptionRecipe(save: Save, recipes: readonly RuneDef[]): RuneDef | null {
   if (!recipes.length) return null
-  const roll = roll01(save)
-  const i = Math.min(recipes.length - 1, Math.max(0, Math.floor(roll * recipes.length)))
-  return recipes[i]
+  return (
+    pickFocusedFromPool(recipes, roll01(save), save.stations?.inscription?.focusItemId, (r) => r.id) ??
+    recipes[0]
+  )
 }
 
 export function rollRuneBatchQty(save: Save, recipe: RuneDef): number {

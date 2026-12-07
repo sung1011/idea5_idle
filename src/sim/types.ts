@@ -491,6 +491,8 @@ export type StationState = {
   auto: boolean
   /** 手动站剩余轮数，含正在干的这一轮。最多 5。 */
   manualRounds: number
+  /** 炼金 / 铭刻专注配方（激活时独享 50% 产出权重，未设则等概率均分）。 */
+  focusItemId?: ItemId | null
 }
 
 /** 站点掉血词条。同一站可同时挂多条。 */

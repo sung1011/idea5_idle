@@ -12,6 +12,7 @@ import {
   type MiningCategoryId,
 } from './tables'
 import { isStationWearKind } from './stationWear'
+import { hydrateStationFocusItemId } from './stationFocus'
 import type { ActionResult, CategoryId, MiningNodeState, Save, StationFatigueCombo, StationId, StationState, StationWearKind } from './types'
 import { blankFatigueCombo } from './workshopHp'
 
@@ -182,6 +183,7 @@ export function blankStation(stationId: StationId): StationState {
     wearScareHit: false,
     auto: false,
     manualRounds: 0,
+    focusItemId: null,
     ...(stationId === 'mining'
       ? (() => {
           const bundle = hydrateMiningNodes(undefined, first.id)
@@ -233,6 +235,7 @@ export function hydrateStationState(stationId: StationId, incoming?: Partial<Sta
       typeof incoming.manualRounds === 'number' && Number.isFinite(incoming.manualRounds)
         ? Math.max(0, Math.min(5, Math.floor(incoming.manualRounds)))
         : 0,
+    focusItemId: hydrateStationFocusItemId(stationId, incoming.focusItemId),
     ...(stationId === 'mining'
       ? hydrateMiningNodes(incoming, incoming.selectedCategory ?? blank.selectedCategory)
       : {}),

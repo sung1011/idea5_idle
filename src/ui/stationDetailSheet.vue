@@ -11,10 +11,11 @@ import {
 import { gatherStatusText, isGatherFrozen } from '../sim/gather'
 import { formatRemainClock } from '../sim/march'
 import { categoryPickOptions, selectedCategoryDef } from '../sim/stationProgress'
+import { isFocusSupportedStation, stationFocusOptions } from '../sim/stationFocus'
 import { stationWearView } from '../sim/stationWear'
 import { isEmptyHp, isWoundedHp, stationHpEfficiencyLabel } from '../sim/workshopHp'
 import { findCategory, ITEM_DEF, STATION_DEF, xpToNextLevel } from '../sim/tables'
-import type { CategoryId, StationId, Worker } from '../sim/types'
+import type { CategoryId, ItemId, StationId, Worker } from '../sim/types'
 import ActButton from './actButton.vue'
 import ConsumeJumpItem from './consumeJumpItem.vue'
 import WorkerAvatar from './workerAvatar.vue'
@@ -137,10 +138,18 @@ function consumeText(row: { itemId: (typeof consumeGroups.value)[number][number]
   return formatConsumeToken({ kind: 'item', itemId: row.itemId, qty: row.need }, row.have)
 }
 
+const focusSupported = computed(() => isFocusSupportedStation(props.stationId))
+const focusOptions = computed(() => stationFocusOptions(game.save, props.stationId))
+const activeFocusOption = computed(() => focusOptions.value.find((opt) => opt.active) ?? null)
+
 function onPick(value: string) {
   const opt = pickOptions.value.find((c) => c.id === value)
   if (!opt?.unlocked) return
   game.selectCategory(props.stationId, value as CategoryId)
+}
+
+function onFocusPick(itemId: ItemId | null) {
+  game.selectFocus(props.stationId, itemId)
 }
 
 function onWorker() {
@@ -208,6 +217,35 @@ onUnmounted(() => window.removeEventListener('keydown', onHelpKey))
             @update:model-value="onPick"
           />
         </label>
+        <section v-if="focusSupported" class="focus-box" aria-label="专注配方">
+          <div class="focus-head">
+            <b>专注配方 · 50% 祈愿</b>
+            <span>{{ activeFocusOption ? `当前：${activeFocusOption.label}（50%）` : '当前：等概率均分' }}</span>
+          </div>
+          <div class="focus-pills">
+            <button
+              type="button"
+              class="focus-pill"
+              :class="{ on: !activeFocusOption }"
+              @click="onFocusPick(null)"
+            >
+              随机均分
+            </button>
+            <button
+              v-for="opt in focusOptions"
+              :key="opt.itemId"
+              type="button"
+              class="focus-pill"
+              :class="{ on: opt.active, locked: !opt.unlocked }"
+              :disabled="!opt.unlocked"
+              @click="onFocusPick(opt.itemId)"
+            >
+              <span>{{ opt.label }}</span>
+              <small v-if="opt.unlocked">×{{ opt.qty }}</small>
+              <small v-else>Lv{{ opt.unlockLevel }}</small>
+            </button>
+          </div>
+        </section>
         <dl class="fields">
           <div>
             <dt>在岗</dt>
@@ -458,6 +496,79 @@ header {
   gap: 8px;
   font-size: 13px;
   font-weight: 800;
+}
+
+.focus-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border: 1.5px solid #d5b47c;
+  border-radius: 11px;
+  background: linear-gradient(180deg, rgba(255, 250, 236, 0.96), rgba(247, 235, 206, 0.92));
+}
+
+.focus-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.focus-head b {
+  color: #5b3712;
+  font-size: 13px;
+}
+
+.focus-head span {
+  color: #7b5324;
+  font-weight: 800;
+}
+
+.focus-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.focus-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 3px 9px;
+  border: 1.5px solid #c9a772;
+  border-radius: 999px;
+  background: #fff9eb;
+  color: #4d3013;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.focus-pill small {
+  font-size: 10px;
+  font-weight: 800;
+  color: #825b2e;
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-pill.on {
+  opacity: 1;
+  filter: none;
+  border-color: #9e5310;
+  background: linear-gradient(180deg, #e78827, #c66312);
+  color: #fffaf0;
+  box-shadow: 0 2px 0 rgba(90, 42, 8, 0.35);
+}
+
+.focus-pill.on small {
+  color: #ffe9c2;
+}
+
+.focus-pill.locked {
+  opacity: 0.55;
+  background: #ece3cf;
 }
 
 .fields {

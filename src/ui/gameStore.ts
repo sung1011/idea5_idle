@@ -7,6 +7,7 @@ import {
   pullWaitingManualRounds,
   toggleStationAuto,
 } from '../sim/workshopDispatch'
+import { selectStationFocus } from '../sim/stationFocus'
 import {
   cancelMobilizeOrder,
   forceMobilizeOrder,
@@ -369,6 +370,11 @@ export const useGameStore = defineStore('game', () => {
     },
     selectCategory: (stationId: StationId, categoryId: CategoryId) =>
       apply((s) => selectStationCategory(s, stationId, categoryId)),
+    selectFocus: (stationId: StationId, itemId: ItemId | null) => {
+      const res = apply((s) => selectStationFocus(s, stationId, itemId))
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
     explore: () => apply(exploreBoard),
     claimGuideQuest: () => {
       const taskId = mainlineTaskAt(save.value.guideQuestStep)?.id ?? ''

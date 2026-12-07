@@ -1,6 +1,7 @@
 import { addToBank, bankQty, takeFromBank } from './bank'
 import { hydratePotionSlots, LEGACY_POTION_ID } from './potionSlots'
 import { roll01 } from './rng'
+import { pickFocusedFromPool } from './stationFocus'
 import {
   BEAST_OIL_CAMP_TARGETS,
   BEAST_OIL_DURATION_S,
@@ -172,11 +173,11 @@ export function alchemyStationLevel(
   return normalizeAlchemyLevel(save?.stations?.alchemy?.stationLevel)
 }
 
-/** 已解锁药剂里等概率一种。瓶数区间、配伍札记加成不变。 */
+/** 已解锁药剂里抽选（未设专注等概率均分；设专注且已解锁则独享 50% 权重）。瓶数区间、配伍札记加成不变。 */
 export function rollAlchemyPotionBatch(save: Save): { itemId: PotionItemId; qty: number } {
   const pool = unlockedPotionIds(alchemyStationLevel(save))
-  const idx = Math.min(pool.length - 1, Math.floor(roll01(save) * pool.length))
-  const itemId = pool[idx] ?? 'stim'
+  const itemId =
+    pickFocusedFromPool(pool, roll01(save), save.stations?.alchemy?.focusItemId, (id) => id) ?? 'stim'
   const range = POTION_BATCH_RANGE[itemId]
   const span = range.max - range.min + 1
   const qty = range.min + Math.floor(roll01(save) * span) + alchemyBatchBonus(save)
