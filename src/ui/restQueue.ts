@@ -1,9 +1,11 @@
 import { restingWorkers } from '../sim/assign'
+import { isWorkerMobilizing } from '../sim/mobilizeQuery'
 import type { Save, Worker } from '../sim/types'
 import { isFullWorkshopHp } from '../sim/workshopHp'
 
 export const REST_HEAD_BADGE = '队首'
 export const REST_BLOCK_BADGE = '堵队'
+export const REST_RALLY_BADGE = '待出战'
 
 export type RestQueueBadge = typeof REST_HEAD_BADGE | typeof REST_BLOCK_BADGE
 
@@ -11,14 +13,16 @@ export type RestQueueRow = {
   worker: Worker
   id: string
   order: number
-  /** 只有第 1 行有徽章。满血是「队首」，未满血（含劳损）是「堵队」。队首不写数字。 */
+  /** 只有第 1 行可派候选有徽章。满血是「队首」，未满血（含劳损）是「堵队」。队首不写数字。 */
   badge: RestQueueBadge | null
-  /** 队首堵住时，第 2 行起压暗。队首自己不压。 */
+  /** 队首堵住时，其后压暗。队首自己与待出战苦工不压。 */
   dim: boolean
   /** 队首为 null。其后是「2」「3」「4」…，跟着休息队列走。 */
   orderMark: string | null
   /** 未满血或仍有劳损（不能派）时序号用灰字。满血可派为 false。 */
   orderMuted: boolean
+  /** 是否已被战斗 / 外勤预约为「待出战」。 */
+  mobilizing?: boolean
 }
 
 /** 弹层标题只写地方名。可派人数在底栏营地圆钮上。 */
@@ -38,22 +42,36 @@ export function restQueueOrderMuted(worker: Worker): boolean {
 }
 
 /**
- * 与 `restingWorkers` 同序。1 是队首。
- * 队首未满血时本轮不看后面的人，显示成堵队。战斗和夺宝的人不在这列里。
- * 出队、入队、合成只改名册顺序，序号跟着这份列表重算。
+ * 与 `restingWorkers` 同序。首位非待出战者是队首。
+ * 队首未满血时本轮不看后面的人，显示成堵队。待出战苦工独立标徽章且不堵队。
  */
 export function restQueueRows(save: Save): RestQueueRow[] {
   const list = restingWorkers(save)
-  const blocked = list.length > 0 && !isFullWorkshopHp(list[0]!)
+  const headIdx = list.findIndex((w) => !isWorkerMobilizing(save, w.id))
+  const blocked = headIdx >= 0 && !isFullWorkshopHp(list[headIdx]!)
+  let dispatchRank = 0
   return list.map((worker, index) => {
-    const order = index + 1
+    const mobilizing = isWorkerMobilizing(save, worker.id)
+    if (mobilizing) {
+      return {
+        worker,
+        id: worker.id,
+        order: index + 1,
+        badge: null,
+        dim: false,
+        orderMark: null,
+        orderMuted: restQueueOrderMuted(worker),
+        mobilizing: true,
+      }
+    }
+    dispatchRank += 1
     return {
       worker,
       id: worker.id,
-      order,
-      badge: index === 0 ? (blocked ? REST_BLOCK_BADGE : REST_HEAD_BADGE) : null,
-      dim: blocked && index > 0,
-      orderMark: restQueueOrderMark(order),
+      order: dispatchRank,
+      badge: index === headIdx ? (blocked ? REST_BLOCK_BADGE : REST_HEAD_BADGE) : null,
+      dim: blocked && index > headIdx,
+      orderMark: restQueueOrderMark(dispatchRank),
       orderMuted: restQueueOrderMuted(worker),
     }
   })

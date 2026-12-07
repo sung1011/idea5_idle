@@ -220,6 +220,35 @@ export function offerRestFood(save: Save, workerId: string, now = save.lastTick 
   return { ok: true, message }
 }
 
+/** 待出战苦工在营地未满血（含劳损）时，若营地备有伙食则主动吃 1 份补足出征体力。 */
+export function offerMobilizeFood(save: Save, workerId: string, now = save.lastTick || Date.now()): boolean {
+  const worker = findWorker(save, workerId)
+  if (!worker || worker.assignment !== null) return false
+  const debt = Number.isFinite(worker.fatigueDebt) ? Math.max(0, worker.fatigueDebt) : 0
+  if (worker.hp >= worker.hpMax && debt <= 0) return false
+  const itemId = save.restFoodId
+  if (!itemId || !isFoodItemId(itemId) || bankQty(save, itemId) < 1) return false
+  const took = takeFromBank(save, itemId, 1)
+  if (!took.ok) return false
+  const totalAmount = Math.max(
+    1,
+    Math.round(foodHealAmount(itemId, worker.hpMax, worker.hp) * applyCampMealMul(1, worker)),
+  )
+  const debtCut = Math.min(debt, totalAmount)
+  worker.fatigueDebt = debt - debtCut
+  const hpGain = Math.max(0, totalAmount - debtCut)
+  const nextHp = Math.min(worker.hpMax, Math.ceil(worker.hp + hpGain))
+  const healed = Math.max(debtCut > 0 ? 1 : 0, nextHp - worker.hp)
+  worker.hp = nextHp
+  if (worker.hp >= worker.hpMax && worker.fatigueDebt <= 1e-6) {
+    worker.hp = worker.hpMax
+    worker.fatigueDebt = 0
+  }
+  applyRestFoodBuff(worker, itemId, now, save.elapsedS)
+  restEatNotices.push({ workerId, message: restEatMessage(ITEM_DEF[itemId].label, healed) })
+  return true
+}
+
 export function refreshFoodSlots(save: Save, now: number): void {
   for (const worker of save.workers) refreshWorkerFood(worker, now)
 }

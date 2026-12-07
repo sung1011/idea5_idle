@@ -1,6 +1,7 @@
 import { isWorkerInCombat } from './combat'
 import { beastPvpBlockReason, isWorkerInBeastPvp } from './beastPvpQuery'
 import { herbPvpBlockReason, isWorkerInHerbPvp } from './herbPvpQuery'
+import { isWorkerMobilizing } from './mobilizeQuery'
 import { isWorkerInTreasureMine, treasureMineBlockReason } from './treasureMineQuery'
 import { findWorker } from './recruit'
 import { isStationUnlocked, stationLockedTip } from './stationUnlock'
@@ -49,6 +50,7 @@ export function assignWorker(save: Save, workerId: string, stationId: StationId 
   if (herbBusy) return { ok: false, reason: herbBusy }
   const beastBusy = beastPvpBlockReason(save, workerId)
   if (beastBusy) return { ok: false, reason: beastBusy }
+  if (stationId !== null && isWorkerMobilizing(save, workerId)) return { ok: false, reason: '待出战中' }
   if (stationId !== null && (isDeprecatedStationId(stationId) || !isStationId(stationId))) {
     return { ok: false, reason: '没有这个站点' }
   }
@@ -96,9 +98,9 @@ export function firstEmptyDispatchStation(save: Save): StationId | null {
   return null
 }
 
-/** 营地队首派到第一空槽。未满血或不可派时本轮不看后面的人。 */
+/** 营地队首派到第一空槽。待出战苦工跳过；未满血或不可派时本轮不看后面的人。 */
 export function assignRestingToFirstEmpty(save: Save): ActionResult {
-  const idle = restingWorkers(save)[0]
+  const idle = restingWorkers(save).filter((w) => !isWorkerMobilizing(save, w.id))[0]
   if (!idle) return { ok: false, reason: '没有可派的苦工' }
   if (!isFullWorkshopHp(idle)) return { ok: false, reason: '满血才能上岗' }
   if (isWorkerInCombat(save, idle.id)) return { ok: false, reason: '正在战斗' }

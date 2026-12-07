@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { isFullCombatHp } from '../sim/combat'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { isAssistWorker } from '../sim/combatAssist'
+import { isWorkerReadyToDeploy, workerMobilizeStatus } from '../sim/mobilize'
 import {
   availableRuneQty,
   isRuneSlotUnlocked,
@@ -84,6 +84,27 @@ const emit = defineEmits<{
 }>()
 
 const game = useGameStore()
+let holdingPick = false
+watch(
+  () => props.open,
+  (open) => {
+    if (open && !holdingPick) {
+      holdingPick = true
+      game.beginCombatPickHold()
+    } else if (!open && holdingPick) {
+      holdingPick = false
+      game.endCombatPickHold()
+    }
+  },
+  { immediate: true },
+)
+onUnmounted(() => {
+  if (holdingPick) {
+    holdingPick = false
+    game.endCombatPickHold()
+  }
+})
+
 const helpOpen = ref(false)
 const runePickWorkerId = ref<string | null>(null)
 const copy = computed(() => enemyPickCopy(props.mode, props.max))
@@ -94,7 +115,7 @@ const runeNotice = computed(() => runeSlotUnlocked.value && moduleNoticeOn(game.
 const runeOptions = computed(() => listRunePickOptions(game.save))
 const hint = computed(() => {
   const assist = props.showAssist ? '点邀请才加入 1 名临时助战。' : ''
-  return `列出休息苦工；未达出战条件的灰显。出战不算派驻工坊。${assist}${copy.value.hintTail}`
+  return `列出全体苦工与当前状态；工坊在岗或回血苦工可勾选预约「待出战」，空闲满血后自动出征。${assist}${copy.value.hintTail}`
 })
 const helpRows = computed<ModeHelpRow[]>(() => {
   const rows: ModeHelpRow[] = [{ label: '怎么玩', text: hint.value }]
@@ -106,8 +127,24 @@ function recommend(worker: Worker): string | null {
   return props.recommendLabel?.(worker) ?? null
 }
 
-const orderedCandidates = computed(() =>
-  orderPickByTalent(orderPickByRecommend(props.candidates, recommend), props.talentScene),
+function workerStatus(worker: Worker) {
+  return workerMobilizeStatus(game.save, worker)
+}
+
+const orderedCandidates = computed(() => {
+  const pickable = props.candidates.filter((w) => workerStatus(w).pickable)
+  const busy = props.candidates.filter((w) => !workerStatus(w).pickable)
+  return [
+    ...orderPickByTalent(orderPickByRecommend(pickable, recommend), props.talentScene),
+    ...busy,
+  ]
+})
+
+const pickedNeedsRally = computed(() =>
+  props.picked.some((id) => {
+    const w = props.candidates.find((row) => row.id === id)
+    return !!w && !isWorkerReadyToDeploy(game.save, w)
+  }),
 )
 
 function talentIcon(worker: Worker): string | null {
@@ -116,7 +153,8 @@ function talentIcon(worker: Worker): string | null {
 }
 
 function canPickWorker(worker: Worker): boolean {
-  return props.canPick ? props.canPick(worker) : isFullCombatHp(worker)
+  if (!workerStatus(worker).pickable) return false
+  return props.canPick ? props.canPick(worker) : true
 }
 
 function slotNumber(workerId: string): number | null {
@@ -149,7 +187,7 @@ function openRunePick(workerId: string, ev?: Event) {
 function onRuneSlotTap(worker: Worker, ev?: Event) {
   ev?.stopPropagation()
   if (!props.showRunes) return
-  const kind = runeSlotTapKind(game.save, isFullCombatHp(worker))
+  const kind = runeSlotTapKind(game.save, canPickWorker(worker))
   if (kind === 'locked') {
     pushFloatTip(runeSlotLockedTip())
     return
@@ -225,6 +263,7 @@ function closeAll() {
               <b class="pick-worker-name" :style="workerQualityNameStyle(w)">{{ pickWorkerName(w) }}</b>
               <i v-if="talentIcon(w)" class="pick-talent" aria-hidden="true">{{ talentIcon(w) }}</i>
               <span class="pick-meta">· Lv{{ w.level }}</span>
+              <i class="pick-status" :class="workerStatus(w).tone">{{ workerStatus(w).label }}</i>
             </span>
           </button>
           <span v-if="showRunes" class="act-hit rune-slot-hit" @click="onRuneSlotTap(w, $event)">
@@ -245,8 +284,11 @@ function closeAll() {
             </button>
           </span>
         </li>
-        <li v-if="!candidates.length" class="hint">没有休息中的苦工</li>
+        <li v-if="!candidates.length" class="hint">尚无苦工，先去营地招募</li>
       </ul>
+      <div v-if="pickedNeedsRally" class="rally-tip">
+        含在岗/回血苦工：确认后标记「待出战」，空闲满血自动出征（急用可在卡片点强征）
+      </div>
       <div class="row">
         <span class="act-hit" @click="supplyBlocked && emit('supply-warn')">
           <button
@@ -632,5 +674,52 @@ function closeAll() {
   width: 20px;
   height: 20px;
   aspect-ratio: 1;
+}
+
+.pick-status {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.45;
+  white-space: nowrap;
+  border: 1.5px solid transparent;
+}
+
+.pick-status.ready {
+  background: #e6f6e4;
+  border-color: #3f9a3a;
+  color: #1f681c;
+}
+
+.pick-status.station {
+  background: #fff2d6;
+  border-color: #d08418;
+  color: #8a4b06;
+}
+
+.pick-status.healing {
+  background: #e2f3fa;
+  border-color: #2f86ab;
+  color: #155674;
+}
+
+.pick-status.busy {
+  background: #ece6dc;
+  border-color: #9e8e7a;
+  color: #655748;
+}
+
+.rally-tip {
+  padding: 6px 10px;
+  border: 1.5px solid #d08418;
+  border-radius: 8px;
+  background: #fff5dc;
+  color: #784006;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
 }
 </style>

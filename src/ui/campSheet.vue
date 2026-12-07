@@ -569,7 +569,8 @@ onUnmounted(() => {
               :data-worker="row.id"
               @pointerdown="onWorkerPointerDown($event, row.worker)"
             >
-              <i v-if="row.badge" class="badge">{{ row.badge }}</i>
+              <i v-if="row.mobilizing" class="badge rally">待出战</i>
+              <i v-else-if="row.badge" class="badge">{{ row.badge }}</i>
               <button
                 type="button"
                 class="info"
@@ -907,6 +908,11 @@ h2 {
   font-weight: 900;
   line-height: 1.4;
   pointer-events: none;
+}
+
+.badge.rally {
+  background: #b85d18;
+  color: #fff8ea;
 }
 
 .face {

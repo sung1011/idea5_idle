@@ -1,4 +1,5 @@
 import { addToBank, bankQty } from './bank'
+import { hasEncounterMobilization } from './mobilizeQuery'
 import { noteFeast, noteMarketDeal } from './mainlineStats'
 import {
   combatReturnBlockReason,
@@ -1756,8 +1757,8 @@ function slotAt(save: Save, index: number, board: EncounterBoardId = 'battlefiel
   return slots[index]
 }
 
-function keptEncounters(encounters: readonly Encounter[], now: number): Encounter[] {
-  return encounters.filter((enc) => shouldKeepOnExplore(enc, now))
+function keptEncounters(encounters: readonly Encounter[], now: number, save?: Save): Encounter[] {
+  return encounters.filter((enc) => shouldKeepOnExplore(enc, now, save))
 }
 
 function belongsToBoard(enc: Encounter, board: EncounterBoardId): boolean {
@@ -1774,7 +1775,7 @@ function slotMaxOf(board: EncounterBoardId): number {
 
 function boardSizeFor(save: Save, board: EncounterBoardId, now = Date.now()): number {
   const current = encountersOf(save, board).filter((enc) => isEncounter(enc) && belongsToBoard(enc, board))
-  const kept = board === 'battlefield' ? keptEncounters(current, now) : []
+  const kept = board === 'battlefield' ? keptEncounters(current, now, save) : []
   return Math.max(Math.min(slotMaxOf(board), slotCountOf(save, board)), kept.length)
 }
 
@@ -1784,12 +1785,14 @@ function placeKeptThenFill(
   kept: readonly Encounter[],
   fill: (index: number) => Encounter,
   reuseIdle: boolean,
+  now = Date.now(),
+  save?: Save,
 ): Encounter[] {
   const out: Array<Encounter | undefined> = Array.from({ length: size })
   const used = new Set<Encounter>()
   for (let i = 0; i < previous.length && i < size; i++) {
     const enc = previous[i]
-    if (shouldKeepOnExplore(enc)) {
+    if (shouldKeepOnExplore(enc, now, save)) {
       out[i] = enc
       used.add(enc)
     }
@@ -1807,7 +1810,7 @@ function placeKeptThenFill(
   }
   if (reuseIdle) {
     for (const enc of previous) {
-      if (used.has(enc) || shouldKeepOnExplore(enc)) continue
+      if (used.has(enc) || shouldKeepOnExplore(enc, now, save)) continue
       place(enc)
     }
   }
@@ -1825,10 +1828,10 @@ function resizeOneBoard(save: Save, board: EncounterBoardId, now: number, reuseI
   const previous = encountersOf(save, board).filter((enc) => isEncounter(enc) && belongsToBoard(enc, board))
   const size = boardSizeFor(save, board, now)
   const seed = Number.isFinite(save.exploreCount) && save.exploreCount > 0 ? Math.floor(save.exploreCount) : 0
-  const kept = board === 'battlefield' ? keptEncounters(previous, now) : []
+  const kept = board === 'battlefield' ? keptEncounters(previous, now, save) : []
   const reserved = board === 'battlefield' ? previous : save.encounters.filter(isEncounter)
   const fill = encounterFiller(seed, spawnOptsFor(save, reserved, board))
-  return writeBoard(save, board, placeKeptThenFill(size, previous, kept, fill, reuseIdle))
+  return writeBoard(save, board, placeKeptThenFill(size, previous, kept, fill, reuseIdle, now, save))
 }
 
 /** 按当前格数补齐或收两板；悬赏交战中 / 待领胜 / 战败未清优先保留，可暂超目标格数。 */
@@ -2427,10 +2430,11 @@ export function sellBulk(save: Save, index: number, now = Date.now()): ActionRes
   }
 }
 
-/** 探索不会刷新/替换：交战中、待领胜、战败未清，以及未领的本章 Boss（含待战）。未开打的普通敌人可刷新。 */
-export function isExploreProtected(enc: Encounter, now = Date.now()): boolean {
+/** 探索不会刷新/替换：交战中、待领胜、战败未清、待出战集结中，以及未领的本章 Boss（含待战）。未开打的普通敌人可刷新。 */
+export function isExploreProtected(enc: Encounter, now = Date.now(), save?: Save): boolean {
   if (enc.kind !== 'enemy') return false
   void now
+  if (save && hasEncounterMobilization(save, enc.id)) return true
   if (isChapterBoss(enc) && !enc.lootClaimed) return true
   if (
     (isStarterGuideEnemy(enc) || isStarterHerbEnemy(enc)) &&
@@ -2444,8 +2448,8 @@ export function isExploreProtected(enc: Encounter, now = Date.now()): boolean {
 }
 
 /** 探索保留格与 `isExploreProtected` 同一套判断。 */
-export function shouldKeepOnExplore(enc: Encounter, now = Date.now()): boolean {
-  return isExploreProtected(enc, now)
+export function shouldKeepOnExplore(enc: Encounter, now = Date.now(), save?: Save): boolean {
+  return isExploreProtected(enc, now, save)
 }
 
 /** 探索：扣金币，两板各自只替换可刷新格；悬赏保留战斗 / 未领本章 Boss，可暂超目标。不碰地牢。 */

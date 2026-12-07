@@ -165,7 +165,7 @@ export type WorkerQualityId =
 export type StallReason = 'emptyInput'
 
 export type ActionResult =
-  | { ok: true; message?: string; fuseJackpot?: boolean }
+  | { ok: true; message?: string; fuseJackpot?: boolean; mobilized?: boolean }
   | { ok: false; reason: string }
 
 export type EffectSource = 'tool' | 'food'
@@ -1000,6 +1000,27 @@ export type Save = {
    * 旧档缺整段 hydrate 出当天满血困兽、满体力、空伤害，不补昨日奖。
    */
   beastPvp: BeastPvpState
+  /** 待出战预约集结队列。苦工在岗或回血时勾选确认进入此队列，空闲满血后自动发兵。 */
+  mobilizations?: MobilizationOrder[]
+}
+
+export type MobilizeTarget =
+  | { scene: 'bounty'; encounterId: string; mode: 'start' | 'reinforce' | 'loseReinforce' }
+  | { scene: 'dungeon'; encounterId: string; mode: 'start' | 'reinforce' }
+  | { scene: 'treasure'; mineId: string; kind: 'mine' | 'raid' | 'reinforce' }
+  | { scene: 'herb'; plotIndex: number }
+  | { scene: 'beast' }
+
+export type MobilizationOrder = {
+  id: string
+  target: MobilizeTarget
+  workerIds: string[]
+  guests?: Worker[]
+  runes?: Partial<Record<string, RuneItemId>>
+  reservedItems?: Partial<Record<ItemId, number>>
+  reservedVault?: Partial<Record<TreasureId, number>>
+  createdAt: number
+  readyHold?: boolean
 }
 
 export type BeastKind = 'boar' | 'wolf' | 'stag'

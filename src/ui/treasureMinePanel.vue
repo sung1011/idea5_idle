@@ -8,7 +8,8 @@ import PlayerAvatar from './playerAvatar.vue'
 import ModeHelpSheet from './modeHelpSheet.vue'
 import { raidSlotLabel, raidSlotPress, treasureRaidHud, type SlotSheet } from './treasureRaidHud'
 import { useFrameNow, visualStationProgress } from './visualProgress'
-import { isFullCombatHp, restCombatCandidates } from '../sim/combat'
+import { allMobilizeCandidates, mobilizationView, workerMobilizeStatus } from '../sim/mobilize'
+import { treasureMobilization } from '../sim/mobilizeQuery'
 import {
   BOUNTY_TARGETS,
   TREASURE_BOUNTY_COST,
@@ -109,10 +110,8 @@ function showScout(mine: TreasureMine): boolean {
   return mine.raid == null && !mineFullyRevealed(mine)
 }
 const jewelsOnHand = computed(() => vaultQty(game.save, 'jewel'))
-const idle = computed(() => restCombatCandidates(game.save))
-const fullIdle = computed(() => idle.value.filter((worker) => isFullCombatHp(worker)))
 const pickKind = ref<'mine' | 'raid' | 'reinforce' | null>(null)
-const pickCandidates = computed(() => (pickKind.value === 'reinforce' ? fullIdle.value : idle.value))
+const pickCandidates = computed(() => allMobilizeCandidates(game.save))
 const pickMineId = ref<string | null>(null)
 const picked = ref<string[]>([])
 const runes = ref<Partial<Record<string, RuneItemId>>>({})
@@ -133,6 +132,10 @@ const pickSlotOffset = computed(() => {
 const pickTitle = computed(() => (pickKind.value === 'reinforce' ? '选择增援苦工' : ''))
 const pickConfirm = computed(() => (pickKind.value === 'reinforce' ? '增援' : ''))
 const slotSheet = ref<SlotSheet | null>(null)
+
+function mineRally(mine: TreasureMine) {
+  return mobilizationView(game.save, treasureMobilization(game.save, mine.id))
+}
 
 function reserveWidth(mine: TreasureMine): string {
   if (mine.reserveMax <= 0) return '0%'
@@ -198,7 +201,7 @@ function assaultWho(mine: TreasureMine): string {
 function reinforceBlock(mine: TreasureMine): string | null {
   const jewel = jewelBlock(TREASURE_REINFORCE_COST)
   if (jewel) return jewel
-  if (fullIdle.value.length === 0) return '没有满血苦工'
+  if (!pickCandidates.value.some((w) => workerMobilizeStatus(game.save, w).pickable)) return '没有可调派苦工'
   if ((mine.raid?.queue.length ?? 0) >= TREASURE_RAID_CAP) return '抢夺最多 3 人'
   return null
 }
@@ -218,7 +221,7 @@ function closePick() {
 }
 
 function togglePick(worker: Worker) {
-  if (!isFullCombatHp(worker)) return
+  if (!workerMobilizeStatus(game.save, worker).pickable) return
   game.clearWorkerNew(worker.id)
   const id = worker.id
   if (picked.value.includes(id)) {
@@ -530,6 +533,22 @@ function confirmPick() {
             @click="onTrap(mine)"
           >{{ trapRemain(mine) > 0 ? `陷阱中 剩 ${formatRemainClock(trapRemain(mine))}` : '陷阱' }}</ActButton>
         </div>
+        <div v-if="mineRally(mine)" class="rally-bar">
+          <span class="rally-status">{{ mineRally(mine)!.statusText }}</span>
+          <div class="rally-acts">
+            <button
+              v-if="mineRally(mine)!.hasStationWorker"
+              type="button"
+              class="rally-btn force"
+              @click.stop="game.forceMobilize(mineRally(mine)!.id)"
+            >强征</button>
+            <button
+              type="button"
+              class="rally-btn cancel"
+              @click.stop="game.cancelMobilize(mineRally(mine)!.id)"
+            >取消</button>
+          </div>
+        </div>
         <div class="row">
           <ActButton
             v-if="mine.owner === 'shadow' && !mine.raid"
@@ -537,6 +556,7 @@ function confirmPick() {
             kind="primary"
             tone="combat"
             :cost="`${stakeOf(mine)} 砂金`"
+            :disabled="!!mineRally(mine)"
             :class="{ 'is-short': shortSand(stakeOf(mine)) }"
             :title="shortSand(stakeOf(mine)) ? sandShortTip(stakeOf(mine)) : undefined"
             @click="onRaid(mine)"
@@ -546,10 +566,11 @@ function confirmPick() {
             icon="dig"
             kind="primary"
             tone="produce"
+            :disabled="!!mineRally(mine)"
             @click="openPick('mine', mine.id)"
           >开采</ActButton>
           <ActButton
-            v-if="showReinforce(mine)"
+            v-if="showReinforce(mine) && !mineRally(mine)"
             icon="reinforce"
             kind="primary"
             tone="combat"
@@ -1106,5 +1127,47 @@ function confirmPick() {
   background: #8a3228;
   color: #fff8ee;
   text-decoration: line-through;
+}
+
+.rally-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1.5px solid #d08418;
+  border-radius: 8px;
+  background: #fff5dc;
+  color: #6e3a06;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rally-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.rally-btn {
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rally-btn.force {
+  border: 1.5px solid #9c3d0c;
+  background: linear-gradient(#f59f28, #d96b16);
+  color: #fffaf0;
+}
+
+.rally-btn.cancel {
+  border: 1.5px solid #8c7a64;
+  background: #f5efe4;
+  color: #4e3f2e;
 }
 </style>

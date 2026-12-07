@@ -150,7 +150,13 @@ function emitCycleGain(
   emitGain(onGain, lots, stationId, station.gatherNotice ?? station.craftNotice ?? null, gold, weak)
 }
 
-export function stepStation(save: Save, stationId: StationId, now = Date.now(), onGain?: GainSink): void {
+export function stepStation(
+  save: Save,
+  stationId: StationId,
+  now = Date.now(),
+  onGain?: GainSink,
+  holdPull = false,
+): void {
   ensureStationWear(save, stationId)
   if (stationId === 'mining') applyMiningRecovery(save)
   if (stationId === 'hunting') applyHuntingPauseTick(save)
@@ -193,5 +199,5 @@ export function stepStation(save: Save, stationId: StationId, now = Date.now(), 
     return
   }
   if (!completeCycle(save, stationId, now, onGain)) return
-  finishManualRound(save, stationId)
+  finishManualRound(save, stationId, holdPull)
 }

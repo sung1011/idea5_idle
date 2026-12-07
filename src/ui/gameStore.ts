@@ -1,7 +1,20 @@
 import { defineStore } from 'pinia'
 import { computed, shallowRef } from 'vue'
-import { assignWorker } from '../sim/assign'
-import { clearManualQueue, dispatchManualRound, toggleStationAuto } from '../sim/workshopDispatch'
+import { assignRestingToFirstEmpty, assignWorker } from '../sim/assign'
+import {
+  clearManualQueue,
+  dispatchManualRound,
+  pullWaitingManualRounds,
+  toggleStationAuto,
+} from '../sim/workshopDispatch'
+import {
+  cancelMobilizeOrder,
+  forceMobilizeOrder,
+  launchReadyBeastMobilization,
+  submitMobilization,
+  takeMobilizeNotices,
+} from '../sim/mobilize'
+import { beastMobilization } from '../sim/mobilizeQuery'
 import { cloneSave } from '../sim/clone'
 import { applyPlayerProfile, createSave } from '../sim/createSave'
 import {
@@ -111,6 +124,8 @@ export const useGameStore = defineStore('game', () => {
   const inbox = computed(() => listedMessages(save.value))
   let timer = 0
   let booted = false
+  let combatPickHoldCount = 0
+  let beastPanelActive = false
 
   function persist() {
     persistSave(save.value)
@@ -126,10 +141,16 @@ export const useGameStore = defineStore('game', () => {
     if (show) announceWorkerEats(notices)
   }
 
+  function flushMobilizeNotices() {
+    for (const notice of takeMobilizeNotices()) pushFloatTip(notice.text, notice.kind)
+  }
+
   function liveTick() {
     const levels = workerLevelSnapshot(save.value.workers)
     const produced: StationId[] = []
     save.value = tick(save.value, {
+      holdCampDispatch: combatPickHoldCount > 0,
+      beastPanelActive,
       onGain: (gain) => {
         pushCycleGain(gain)
         if (gain.lots.length > 0) produced.push(gain.stationId)
@@ -146,6 +167,7 @@ export const useGameStore = defineStore('game', () => {
     flushVaultNotices()
     flushHerbNotices()
     flushBeastNotices()
+    flushMobilizeNotices()
     offerWorkshopBanter(save.value, produced)
     notifyWorkshopHpEfficiency(save.value)
     flushKnightXp()
@@ -362,35 +384,147 @@ export const useGameStore = defineStore('game', () => {
         return { ok: true }
       })
     },
+    beginCombatPickHold: () => {
+      combatPickHoldCount += 1
+    },
+    endCombatPickHold: () => {
+      combatPickHoldCount = Math.max(0, combatPickHoldCount - 1)
+      if (combatPickHoldCount === 0) {
+        const next = cloneSave(save.value)
+        pullWaitingManualRounds(next)
+        assignRestingToFirstEmpty(next)
+        save.value = next
+        flushRestEats(true)
+        persist()
+      }
+    },
+    setBeastPanelActive: (active: boolean) => {
+      beastPanelActive = active
+      if (active && beastMobilization(save.value)?.readyHold) {
+        apply((s) => launchReadyBeastMobilization(s, Date.now()))
+      }
+    },
+    forceMobilize: (orderId: string) =>
+      apply((s) => forceMobilizeOrder(s, orderId, Date.now(), pushCombatLogTip)),
+    cancelMobilize: (orderId: string) => apply((s) => cancelMobilizeOrder(s, orderId)),
+    launchBeastMobilization: () => apply((s) => launchReadyBeastMobilization(s, Date.now())),
     startCombat: (index: number, workerIds: string[], guests?: Worker[], runePicks?: RunePickMap) =>
-      apply((s) => startCombat(s, index, workerIds, Date.now(), pushCombatLogTip, guests, runePicks)),
+      apply((s) => {
+        const enc = s.encounters[index]
+        if (!enc || enc.kind !== 'enemy') {
+          return startCombat(s, index, workerIds, Date.now(), pushCombatLogTip, guests, runePicks)
+        }
+        return submitMobilization(s, {
+          target: { scene: 'bounty', encounterId: enc.id, mode: 'start' },
+          workerIds,
+          guests,
+          runePicks,
+          now: Date.now(),
+          onCombatLog: pushCombatLogTip,
+        })
+      }),
     reinforceCombat: (index: number, workerIds: string[], guests?: Worker[], runePicks?: RunePickMap) =>
-      apply((s) => reinforceCombat(s, index, workerIds, Date.now(), pushCombatLogTip, guests, runePicks)),
+      apply((s) => {
+        const enc = s.encounters[index]
+        if (!enc || enc.kind !== 'enemy') {
+          return reinforceCombat(s, index, workerIds, Date.now(), pushCombatLogTip, guests, runePicks)
+        }
+        return submitMobilization(s, {
+          target: { scene: 'bounty', encounterId: enc.id, mode: 'reinforce' },
+          workerIds,
+          guests,
+          runePicks,
+          now: Date.now(),
+          onCombatLog: pushCombatLogTip,
+        })
+      }),
     reinforceLostCombat: (index: number, workerIds: string[], guests?: Worker[], runePicks?: RunePickMap) =>
-      apply((s) => reinforceLostCombat(s, index, workerIds, Date.now(), pushCombatLogTip, guests, runePicks)),
+      apply((s) => {
+        const enc = s.encounters[index]
+        if (!enc || enc.kind !== 'enemy') {
+          return reinforceLostCombat(s, index, workerIds, Date.now(), pushCombatLogTip, guests, runePicks)
+        }
+        return submitMobilization(s, {
+          target: { scene: 'bounty', encounterId: enc.id, mode: 'loseReinforce' },
+          workerIds,
+          guests,
+          runePicks,
+          now: Date.now(),
+          onCombatLog: pushCombatLogTip,
+        })
+      }),
     startDungeonCombat: (encounterId: string, workerIds: string[], guests?: Worker[], runePicks?: RunePickMap) =>
-      apply((s) => startDungeonCombat(s, encounterId, workerIds, Date.now(), pushCombatLogTip, guests, runePicks)),
+      apply((s) =>
+        submitMobilization(s, {
+          target: { scene: 'dungeon', encounterId, mode: 'start' },
+          workerIds,
+          guests,
+          runePicks,
+          now: Date.now(),
+          onCombatLog: pushCombatLogTip,
+        }),
+      ),
     reinforceDungeonCombat: (encounterId: string, workerIds: string[], guests?: Worker[], runePicks?: RunePickMap) =>
       apply((s) =>
-        reinforceDungeonCombat(s, encounterId, workerIds, Date.now(), pushCombatLogTip, guests, runePicks),
+        submitMobilization(s, {
+          target: { scene: 'dungeon', encounterId, mode: 'reinforce' },
+          workerIds,
+          guests,
+          runePicks,
+          now: Date.now(),
+          onCombatLog: pushCombatLogTip,
+        }),
       ),
     claimDungeonChest: (encounterId: string) => apply((s) => claimDungeonChest(s, encounterId)),
     startTreasureRaid: (mineId: string, workerIds: string[], runePicks?: RunePickMap) =>
-      apply((s) => startTreasureRaid(s, mineId, workerIds, runePicks)),
+      apply((s) =>
+        submitMobilization(s, {
+          target: { scene: 'treasure', mineId, kind: 'raid' },
+          workerIds,
+          runePicks,
+          now: Date.now(),
+        }),
+      ),
     scoutTreasureMine: (mineId: string) => apply((s) => scoutTreasureMine(s, mineId)),
     reinforceTreasureRaid: (mineId: string, workerId: string) =>
-      apply((s) => reinforceTreasureRaid(s, mineId, workerId)),
+      apply((s) =>
+        submitMobilization(s, {
+          target: { scene: 'treasure', mineId, kind: 'reinforce' },
+          workerIds: workerId ? [workerId] : [],
+          now: Date.now(),
+        }),
+      ),
     upgradeTreasureBanner: () => apply((s) => upgradeTreasureBanner(s)),
     claimTreasureMine: (mineId: string, workerIds: string[]) =>
-      apply((s) => claimTreasureMine(s, mineId, workerIds)),
+      apply((s) =>
+        submitMobilization(s, {
+          target: { scene: 'treasure', mineId, kind: 'mine' },
+          workerIds,
+          now: Date.now(),
+        }),
+      ),
     abandonTreasureMine: (mineId: string) => apply((s) => abandonTreasureMine(s, mineId)),
     fortifyTreasureMine: (mineId: string) => apply((s) => fortifyTreasureMine(s, mineId)),
     trapTreasureMine: (mineId: string) => apply((s) => trapTreasureMine(s, mineId)),
     refreshTreasureMines: (pay: TreasureRefreshPay = 'diamonds') =>
       apply((s) => refreshTreasureMineBoard(s, pay)),
     postTreasureBounty: (target: BountyTarget) => apply((s) => postTreasureBounty(s, target)),
-    startHerbWeed: (plotIndex: number, workerId: string) => apply((s) => startHerbWeed(s, plotIndex, workerId)),
-    startBeastFight: (workerIds: string[]) => apply((s) => startBeastFight(s, workerIds)),
+    startHerbWeed: (plotIndex: number, workerId: string) =>
+      apply((s) =>
+        submitMobilization(s, {
+          target: { scene: 'herb', plotIndex },
+          workerIds: workerId ? [workerId] : [],
+          now: Date.now(),
+        }),
+      ),
+    startBeastFight: (workerIds: string[]) =>
+      apply((s) =>
+        submitMobilization(s, {
+          target: { scene: 'beast' },
+          workerIds,
+          now: Date.now(),
+        }),
+      ),
     beastDodge: () => apply(beastDodge),
     beastInterrupt: () => apply(beastInterrupt),
     beastCower: () => apply(beastCower),

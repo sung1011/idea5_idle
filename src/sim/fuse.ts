@@ -1,5 +1,6 @@
 import { isWorkerInBeastPvp } from './beastPvpQuery'
 import { isWorkerInHerbPvp } from './herbPvpQuery'
+import { isWorkerMobilizing } from './mobilizeQuery'
 import { fillWorkerHp } from './combat'
 import { starterGuideFuseAttr } from './encounters'
 import { sendWorkerToRestTail, unloadFood } from './food'
@@ -125,6 +126,7 @@ function campOnly(a: Worker, b: Worker): ActionResult | null {
 }
 
 function fieldBlock(save: Save, a: Worker, b: Worker): ActionResult | null {
+  if (isWorkerMobilizing(save, a.id) || isWorkerMobilizing(save, b.id)) return { ok: false, reason: '待出战中' }
   if (isWorkerInHerbPvp(save, a.id) || isWorkerInHerbPvp(save, b.id)) return { ok: false, reason: '正在割草' }
   if (isWorkerInBeastPvp(save, a.id) || isWorkerInBeastPvp(save, b.id)) return { ok: false, reason: '正在困兽' }
   return null

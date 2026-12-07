@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { workerMatchesWeakness } from '../sim/combatAttrs'
 import { COMBAT_ATTR_LABEL } from '../sim/combatAttrs'
-import { restCombatCandidates } from '../sim/combat'
 import { beastHud, formatBeastDuration, takeBeastFx } from '../sim/beastPvp'
-import { isFullWorkshopHp } from '../sim/workshopHp'
+import { allMobilizeCandidates, mobilizationView, workerMobilizeStatus } from '../sim/mobilize'
+import { beastMobilization } from '../sim/mobilizeQuery'
 import type { Worker } from '../sim/types'
 import ActButton from './actButton.vue'
 import BeastIcon from './beastIcon.vue'
@@ -29,12 +29,17 @@ const hud = computed(() => {
 
 const candidates = computed(() => {
   const weakness = hud.value.weakness
-  return [...restCombatCandidates(game.save)].sort((a, b) => {
+  return [...allMobilizeCandidates(game.save)].sort((a, b) => {
+    const ap = workerMobilizeStatus(game.save, a).pickable ? 0 : 1
+    const bp = workerMobilizeStatus(game.save, b).pickable ? 0 : 1
+    if (ap !== bp) return ap - bp
     const am = workerMatchesWeakness(a.combatAttrs, [weakness]) ? 0 : 1
     const bm = workerMatchesWeakness(b.combatAttrs, [weakness]) ? 0 : 1
     return am - bm || a.id.localeCompare(b.id)
   })
 })
+
+const beastRally = computed(() => mobilizationView(game.save, beastMobilization(game.save)))
 
 const hpPct = computed(() => {
   if (hud.value.killed || hud.value.hpMax <= 0) return 0
@@ -56,17 +61,18 @@ function markCounter(worker: Worker): string | null {
 }
 
 function canSend(worker: Worker): boolean {
-  return isFullWorkshopHp(worker) && hud.value.stamina >= hud.value.staminaCost
+  return workerMobilizeStatus(game.save, worker).pickable && hud.value.stamina >= hud.value.staminaCost
 }
 
 function openPick() {
-  if (hud.value.killed || hud.value.fighting) return
+  if (hud.value.killed || hud.value.fighting || beastRally.value) return
   if (hud.value.stamina < hud.value.staminaCost) return
   picked.value = []
   pickOpen.value = true
 }
 
 function togglePick(worker: Worker) {
+  if (!workerMobilizeStatus(game.save, worker).pickable) return
   if (picked.value.includes(worker.id)) picked.value = picked.value.filter((row) => row !== worker.id)
   else if (picked.value.length < 3) picked.value = [...picked.value, worker.id]
 }
@@ -77,7 +83,7 @@ function confirmPick() {
   picked.value = []
   if (!ids.length) return
   const result = game.startBeastFight(ids)
-  if (result.ok) pulse('hit')
+  if (result.ok && !result.mobilized) pulse('hit')
 }
 
 function pulse(kind: string) {
@@ -109,9 +115,14 @@ function pumpFx() {
 
 const fxTimer = window.setInterval(pumpFx, 120)
 
+onMounted(() => {
+  game.setBeastPanelActive(true)
+})
+
 onUnmounted(() => {
   window.clearInterval(fxTimer)
   window.clearTimeout(flashTimer)
+  game.setBeastPanelActive(false)
   game.settleBeastLeave()
 })
 </script>
@@ -144,13 +155,36 @@ onUnmounted(() => {
       <span class="tele-bar"><i :style="{ width: `${Math.round(hud.telegraph.ratio * 100)}%` }" /></span>
     </p>
 
+    <div v-if="!hud.fighting && beastRally" class="rally-bar">
+      <span class="rally-status">{{ beastRally.statusText }}</span>
+      <div class="rally-acts">
+        <button
+          v-if="beastRally.readyHold"
+          type="button"
+          class="rally-btn force"
+          @click="game.launchBeastMobilization()"
+        >开战</button>
+        <button
+          v-if="beastRally.hasStationWorker"
+          type="button"
+          class="rally-btn force"
+          @click="game.forceMobilize(beastRally.id)"
+        >强征</button>
+        <button
+          type="button"
+          class="rally-btn cancel"
+          @click="game.cancelMobilize(beastRally.id)"
+        >取消</button>
+      </div>
+    </div>
+
     <ActButton
       v-if="!hud.fighting"
       icon="raid"
       kind="primary"
       tone="combat"
       :cost="`${hud.staminaCost} 体力`"
-      :disabled="hud.killed || hud.stamina < hud.staminaCost"
+      :disabled="hud.killed || hud.stamina < hud.staminaCost || !!beastRally"
       @click="openPick"
     >
       开始挑战
@@ -428,6 +462,49 @@ onUnmounted(() => {
   padding: 4px 0;
   font-size: 13px;
 }
+
+.rally-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1.5px solid #d08418;
+  border-radius: 8px;
+  background: #fff5dc;
+  color: #6e3a06;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rally-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.rally-btn {
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rally-btn.force {
+  border: 1.5px solid #9c3d0c;
+  background: linear-gradient(#f59f28, #d96b16);
+  color: #fffaf0;
+}
+
+.rally-btn.cancel {
+  border: 1.5px solid #8c7a64;
+  background: #f5efe4;
+  color: #4e3f2e;
+}
+
 @keyframes flash {
   50% {
     filter: brightness(1.35);

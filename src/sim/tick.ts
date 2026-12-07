@@ -4,6 +4,7 @@ import { syncGuideQuestMet } from './mainlineQuest'
 import { applyRestHeal, stepCombats, type CombatLogSink } from './combat'
 import { stepBeastPvp } from './beastPvp'
 import { stepHerbPvp } from './herbPvp'
+import { stepMobilizations } from './mobilize'
 import { stepTreasureMines, type TreasureDropSink } from './treasureMine'
 import { expireTimedMarketOrders } from './marketTimed'
 import { ensureDungeonDay } from './dungeon'
@@ -27,11 +28,16 @@ export type TickOpts = {
   onTreasureDrop?: TreasureDropSink
   /** 离线追赶。来袭不判定；回来后由离线结算重新计时。 */
   offline?: boolean
+  /** 选人弹窗开启期间暂不从营地拉新苦工进工坊，防列表跳动与抢人。 */
+  holdCampDispatch?: boolean
+  /** 当前是否正停留在困兽面板。 */
+  beastPanelActive?: boolean
 }
 
 /** 在线与离线共用。按站点结算：同站人数加速。 */
 export function applyTick(save: Save, opts: TickOpts = {}): void {
   const now = opts.now ?? Date.now()
+  const holdPull = opts.holdCampDispatch === true
   save.elapsedS += 1
   save.lastTick = now
   stepTravelingMerchant(save)
@@ -39,14 +45,21 @@ export function applyTick(save: Save, opts: TickOpts = {}): void {
   expireTimedMarketOrders(save, now)
   applyPotionTicks(save)
   refreshFoodSlots(save, now)
-  for (const id of STATION_IDS) stepStation(save, id, now, opts.onGain)
-  pullWaitingManualRounds(save)
-  assignRestingToFirstEmpty(save)
+  for (const id of STATION_IDS) stepStation(save, id, now, opts.onGain, holdPull)
+  if (!holdPull) {
+    pullWaitingManualRounds(save)
+    assignRestingToFirstEmpty(save)
+  }
   stepCombats(save, now, opts.onCombatLog)
   stepTreasureMines(save, opts.onTreasureDrop, { offline: opts.offline === true, now })
   stepHerbPvp(save, now, { offline: opts.offline === true })
   stepBeastPvp(save, now, { offline: opts.offline === true })
   applyRestHeal(save)
+  stepMobilizations(save, now, {
+    onCombatLog: opts.onCombatLog,
+    beastPanelActive: opts.beastPanelActive === true,
+    offline: opts.offline === true,
+  })
   ensureGuidePotionCampTarget(save)
   syncGuideQuestMet(save)
 }

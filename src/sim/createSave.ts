@@ -111,6 +111,7 @@ export function createSave(): Save {
     },
     herbPvp: undefined as unknown as HerbPvpState,
     beastPvp: undefined as unknown as BeastPvpState,
+    mobilizations: [],
   }
   save.dungeon = blankDungeonState(save, 1)
   save.encounters = generateEncounterBoard(0, battlefieldSlotCount(save), {

@@ -14,9 +14,9 @@ import {
   fieldFighterCount,
   isCombatStunned,
   isFighting,
-  isFullCombatHp,
-  restCombatCandidates,
 } from '../sim/combat'
+import { allMobilizeCandidates, mobilizationView, workerMobilizeStatus } from '../sim/mobilize'
+import { encounterMobilization } from '../sim/mobilizeQuery'
 import { combatPhaseOf, encounterMarchCaption, formatRemainClock } from '../sim/march'
 import { createAssistWorker, pickCombatCandidates } from '../sim/combatAssist'
 import {
@@ -222,8 +222,13 @@ const pickSlotOffset = computed(() => {
   return enc ? fieldFighterCount(enc) : 0
 })
 const pickCandidates = computed(() =>
-  pickCombatCandidates(restCombatCandidates(game.save), assistWorker.value),
+  pickCombatCandidates(allMobilizeCandidates(game.save), assistWorker.value),
 )
+
+function cardRally(enc: Encounter) {
+  if (enc.kind !== 'enemy') return null
+  return mobilizationView(game.save, encounterMobilization(game.save, enc.id))
+}
 
 function tabModule(id: MainlineTabId): ModuleId | null {
   if (id === 'market') return 'market'
@@ -363,7 +368,7 @@ function inviteAssist() {
 }
 
 function togglePick(worker: Worker) {
-  if (!isFullCombatHp(worker)) return
+  if (!workerMobilizeStatus(game.save, worker).pickable) return
   game.clearWorkerNew(worker.id)
   const id = worker.id
   if (picked.value.includes(id)) {
@@ -655,6 +660,22 @@ function timedLine(enc: Encounter) {
             {{ marchCaption(enc)!.label }} {{ formatRemainClock(marchCaption(enc)!.remainS) }}
             <i class="march-bar" aria-hidden="true"><b :style="{ width: `${Math.round(marchCaption(enc)!.progress * 100)}%` }" /></i>
           </p>
+          <div v-if="cardRally(enc)" class="rally-bar">
+            <span class="rally-status">{{ cardRally(enc)!.statusText }}</span>
+            <div class="rally-acts">
+              <button
+                v-if="cardRally(enc)!.hasStationWorker"
+                type="button"
+                class="rally-btn force"
+                @click.stop="game.forceMobilize(cardRally(enc)!.id)"
+              >强征</button>
+              <button
+                type="button"
+                class="rally-btn cancel"
+                @click.stop="game.cancelMobilize(cardRally(enc)!.id)"
+              >取消</button>
+            </div>
+          </div>
           <div class="row">
             <ActButton
               v-if="enemyCardButton(enc) === 'claimed'"
@@ -666,7 +687,7 @@ function timedLine(enc: Encounter) {
             <template v-else-if="enemyCardButton(enc) === 'fighting'">
               <FightingMark v-if="liveFight(enc)" />
               <ActButton
-                v-if="canReinforceCombat(enc)"
+                v-if="canReinforceCombat(enc) && !cardRally(enc)"
                 :icon="BATTLEFIELD_ACTS.reinforce.icon"
                 :kind="BATTLEFIELD_ACTS.reinforce.kind"
                 :tone="BATTLEFIELD_ACTS.reinforce.tone"
@@ -695,15 +716,16 @@ function timedLine(enc: Encounter) {
               :kind="BATTLEFIELD_ACTS.reinforce.kind"
               :tone="BATTLEFIELD_ACTS.reinforce.tone"
               :class="{ 'guide-flash': guideFlashEnemy(enc) && !pickOpen }"
+              :disabled="!!cardRally(enc)"
               @click="openLoseReinforce(i)"
             >{{ BATTLEFIELD_ACTS.reinforce.label }}</ActButton>
-            <span v-else class="act-hit" @click="warnConsumeShort(i)">
+            <span v-else class="act-hit" @click="!cardRally(enc) && warnConsumeShort(i)">
               <ActButton
                 :icon="BATTLEFIELD_ACTS.start.icon"
                 :kind="BATTLEFIELD_ACTS.start.kind"
                 :tone="BATTLEFIELD_ACTS.start.tone"
-                :class="{ 'guide-flash': guideFlashEnemy(enc) && !pickOpen }"
-                :disabled="consumeShort(i)"
+                :class="{ 'guide-flash': guideFlashEnemy(enc) && !pickOpen && !cardRally(enc) }"
+                :disabled="!!cardRally(enc) || consumeShort(i)"
                 @click.stop="openPick(i)"
               >{{ BATTLEFIELD_ACTS.start.label }}</ActButton>
             </span>
@@ -1544,6 +1566,48 @@ ul {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 13px;
+}
+
+.rally-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1.5px solid #d08418;
+  border-radius: 8px;
+  background: #fff5dc;
+  color: #6e3a06;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rally-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.rally-btn {
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rally-btn.force {
+  border: 1.5px solid #9c3d0c;
+  background: linear-gradient(#f59f28, #d96b16);
+  color: #fffaf0;
+}
+
+.rally-btn.cancel {
+  border: 1.5px solid #8c7a64;
+  background: #f5efe4;
+  color: #4e3f2e;
 }
 
 

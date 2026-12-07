@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { restCombatCandidates } from '../sim/combat'
+import { allMobilizeCandidates, mobilizationView, workerMobilizeStatus } from '../sim/mobilize'
+import { herbPlotMobilization, mobilizationsOf } from '../sim/mobilizeQuery'
 import {
   HERB_PVP_COUNTER_RULE,
   HERB_PVP_PLAYER_CAP,
@@ -29,7 +30,6 @@ import {
   takeHerbClashEvents,
 } from '../sim/herbPvp'
 import type { HerbPlot, Worker } from '../sim/types'
-import { isFullWorkshopHp } from '../sim/workshopHp'
 import WorkerAvatar from './workerAvatar.vue'
 import CombatAttrIcon from './combatAttrIcon.vue'
 import CombatPickSheet from './combatPickSheet.vue'
@@ -81,10 +81,20 @@ const cells = computed(() =>
   plots.value.map((plot) => ({
     plot,
     spot: herbPlotSpot(game.save, plot),
+    rally: herbPlotMobilization(game.save, plot.index),
   })),
 )
+const herbRallies = computed(() =>
+  mobilizationsOf(game.save)
+    .filter((o) => o.target.scene === 'herb')
+    .map((o) => ({
+      plotIndex: o.target.scene === 'herb' ? o.target.plotIndex : 0,
+      view: mobilizationView(game.save, o)!,
+    }))
+    .filter((row) => !!row.view),
+)
 const pickPlot = computed(() => (pickIndex.value == null ? null : plots.value[pickIndex.value] ?? null))
-const candidates = computed(() => orderHerbPick(restCombatCandidates(game.save), pickPlot.value?.weakness))
+const candidates = computed(() => orderHerbPick(allMobilizeCandidates(game.save), pickPlot.value?.weakness))
 const aimSet = computed(() =>
   aiming.value && aimIndex.value != null ? new Set(herbProbeCells(aimIndex.value)) : new Set<number>(),
 )
@@ -238,12 +248,12 @@ function onPlot(index: number) {
     pushFloatTip('这块已经除过', 'err')
     return
   }
-  if (plot.workerId) return
+  if (plot.workerId || herbPlotMobilization(game.save, index)) return
   if (hud.value.stamina < HERB_PVP_WEED_FAST_COST) {
     pushFloatTip('体力不足', 'err')
     return
   }
-  if (hud.value.playerPlots >= HERB_PVP_PLAYER_CAP) {
+  if (hud.value.playerPlots + herbRallies.value.length >= HERB_PVP_PLAYER_CAP) {
     pushFloatTip('最多同时除 3 块', 'err')
     return
   }
@@ -257,7 +267,7 @@ function closePick() {
 }
 
 function togglePick(worker: Worker) {
-  if (!isFullWorkshopHp(worker)) return
+  if (!workerMobilizeStatus(game.save, worker).pickable) return
   game.clearWorkerNew(worker.id)
   if (picked.value.includes(worker.id)) {
     picked.value = []
@@ -289,7 +299,7 @@ function progressOf(plot: HerbPlot): number {
 }
 
 function canSend(worker: Worker): boolean {
-  if (!isFullWorkshopHp(worker)) return false
+  if (!workerMobilizeStatus(game.save, worker).pickable) return false
   const plot = pickPlot.value
   if (!plot) return false
   return hud.value.stamina >= herbWeedCost(herbWorkerCounters(worker.combatAttrs, plot.weakness), worker)
@@ -335,9 +345,25 @@ function plotAria(plot: HerbPlot, spot: ReturnType<typeof herbPlotSpot>): string
       {{
         aiming
           ? '点一块地，揭开以它为中心的 3×3。再点侦测或点地图外可取消'
-          : `点杂草，派满血苦工。${HERB_PVP_COUNTER_RULE}。撞上人只有打死才扣体力`
+          : `点杂草，派满血或在岗苦工。${HERB_PVP_COUNTER_RULE}。撞上人只有打死才扣体力`
       }}
     </p>
+    <div v-for="row in herbRallies" :key="row.view.id" class="rally-bar">
+      <span class="rally-status">第 {{ row.plotIndex + 1 }} 格 · {{ row.view.statusText }}</span>
+      <div class="rally-acts">
+        <button
+          v-if="row.view.hasStationWorker"
+          type="button"
+          class="rally-btn force"
+          @click="game.forceMobilize(row.view.id)"
+        >强征</button>
+        <button
+          type="button"
+          class="rally-btn cancel"
+          @click="game.cancelMobilize(row.view.id)"
+        >取消</button>
+      </div>
+    </div>
     <div class="map">
     <div ref="gridEl" class="grid" role="grid" aria-label="割草地图" @pointerleave="aimIndex = null">
       <button
@@ -348,7 +374,7 @@ function plotAria(plot: HerbPlot, spot: ReturnType<typeof herbPlotSpot>): string
         :class="{
           revealed: cell.plot.revealed,
           cleared: cell.plot.cleared,
-          mine: !!cell.plot.workerId,
+          mine: !!cell.plot.workerId || !!cell.rally,
           aim: aimSet.has(cell.plot.index),
           fx: !!fxOf(cell.plot.index),
           rival: fxOf(cell.plot.index)?.tone === 'rival',
@@ -368,6 +394,7 @@ function plotAria(plot: HerbPlot, spot: ReturnType<typeof herbPlotSpot>): string
         </span>
         <i v-if="cell.plot.workerId" class="bar" :style="{ width: `${(progressOf(cell.plot) * 100).toFixed(2)}%` }" />
         <small v-if="cell.plot.workerId && !cell.spot">{{ workerName(cell.plot.workerId) }}</small>
+        <small v-else-if="cell.rally && !cell.spot">待除</small>
         <span v-if="fxOf(cell.plot.index)" class="fx-layer" aria-hidden="true">
           <i class="leaf" />
           <i class="leaf" />
@@ -1133,6 +1160,48 @@ function plotAria(plot: HerbPlot, spot: ReturnType<typeof herbPlotSpot>): string
 .day-remain {
   color: var(--ink);
   font-weight: 700;
+}
+
+.rally-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1.5px solid #d08418;
+  border-radius: 8px;
+  background: #fff5dc;
+  color: #6e3a06;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rally-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.rally-btn {
+  padding: 2px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rally-btn.force {
+  border: 1.5px solid #9c3d0c;
+  background: linear-gradient(#f59f28, #d96b16);
+  color: #fffaf0;
+}
+
+.rally-btn.cancel {
+  border: 1.5px solid #8c7a64;
+  background: #f5efe4;
+  color: #4e3f2e;
 }
 
 </style>

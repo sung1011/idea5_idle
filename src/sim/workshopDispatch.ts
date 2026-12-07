@@ -2,6 +2,7 @@ import { assignedWorkers, assignWorker, restingWorkers } from './assign'
 import { canConsume } from './query'
 import { addToBank } from './bank'
 import { offerRestFood, sendWorkerToRestTail } from './food'
+import { isWorkerMobilizing } from './mobilizeQuery'
 import { isModuleUnlocked } from './moduleUnlock'
 import { isStationUnlocked, stationLockedTip } from './stationUnlock'
 import { STATION_ORDER } from './tables'
@@ -60,7 +61,7 @@ export function applyManualQualityOutput(save: Save, stationId: StationId, lots:
 }
 
 function campHeadReady(save: Save) {
-  const head = restingWorkers(save)[0]
+  const head = restingWorkers(save).filter((w) => !isWorkerMobilizing(save, w.id))[0]
   if (!head || !isFullWorkshopHp(head)) return null
   return head
 }
@@ -88,9 +89,9 @@ export function pullWaitingManualRounds(save: Save): void {
 
 /**
  * 一轮做完：人回营地队尾。
- * 手动后面还有轮次，或自动线仍开着，就再拉当时的满血队首。
+ * 手动后面还有轮次，或自动线仍开着，就再拉当时的满血队首（选人弹窗冻结期除外）。
  */
-export function finishManualRound(save: Save, stationId: StationId): void {
+export function finishManualRound(save: Save, stationId: StationId, holdPull = false): void {
   const station = save.stations[stationId]
   const worker = assignedWorkers(save, stationId)[0]
   if (!station.auto) station.manualRounds = Math.max(0, station.manualRounds - 1)
@@ -99,6 +100,7 @@ export function finishManualRound(save: Save, stationId: StationId): void {
     worker.assignment = null
     offerRestFood(save, worker.id)
   }
+  if (holdPull) return
   if (station.auto) {
     if (isStationUnlocked(save, stationId)) pullManualHead(save, stationId)
     return
