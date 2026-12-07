@@ -27,7 +27,17 @@ function ascii(buf: Uint8Array, start: number, end: number): string {
 function webpSize(buf: Uint8Array): { width: number; height: number } {
   expect(ascii(buf, 0, 4)).toBe('RIFF')
   expect(ascii(buf, 8, 12)).toBe('WEBP')
-  expect(ascii(buf, 12, 16)).toBe('VP8 ')
+  const kind = ascii(buf, 12, 16)
+  if (kind === 'VP8X') {
+    const width = 1 + ((buf[24] ?? 0) | ((buf[25] ?? 0) << 8) | ((buf[26] ?? 0) << 16))
+    const height = 1 + ((buf[27] ?? 0) | ((buf[28] ?? 0) << 8) | ((buf[29] ?? 0) << 16))
+    return { width, height }
+  }
+  if (kind === 'VP8L') {
+    const bits = (buf[21] ?? 0) | ((buf[22] ?? 0) << 8) | ((buf[23] ?? 0) << 16) | ((buf[24] ?? 0) << 24)
+    return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 }
+  }
+  expect(kind).toBe('VP8 ')
   const data = buf.subarray(20)
   expect(ascii(data, 3, 6)).toBe('\x9d\x01\x2a')
   const width = (data[6] ?? 0) | ((data[7] ?? 0) << 8)

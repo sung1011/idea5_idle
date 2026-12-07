@@ -90,7 +90,7 @@ onUnmounted(() => {
   align-items: flex-start;
   justify-content: center;
   padding: 72px 16px 24px;
-  background: rgba(8, 28, 14, 0.58);
+  background: var(--modal-mask-bg);
 }
 
 .box {
@@ -146,11 +146,14 @@ header .title {
 }
 
 .grid {
+  flex: 1 1 auto;
+  min-height: 0;
   margin: 0;
-  padding: 0;
+  padding: 0 2px 4px 0;
   list-style: none;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: max-content;
   gap: 8px;
   overflow: auto;
 }
