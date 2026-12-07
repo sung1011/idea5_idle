@@ -9,6 +9,7 @@ import {
 } from '../sim/workshopDispatch'
 import { selectStationFocus } from '../sim/stationFocus'
 import { claimDailyCommission, refreshDailyCommissions } from '../sim/dailyCommissions'
+import { claimAllPveLoot, useCombatEmergencyPotion } from '../sim/combatAid'
 import {
   cancelMobilizeOrder,
   forceMobilizeOrder,
@@ -574,6 +575,16 @@ export const useGameStore = defineStore('game', () => {
     useHerbProbe: (plotIndex: number) => apply((s) => useHerbProbe(s, plotIndex)),
     setPlayerProfile: (name: string, avatarId: string) => apply((s) => applyPlayerProfile(s, name, avatarId)),
     claimLoot: (index: number) => apply((s) => claimLoot(s, index)),
+    claimAllPve: () => {
+      const res = apply(claimAllPveLoot)
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
+    tossCombatPotion: (encounterId: string) => {
+      const res = apply((s) => useCombatEmergencyPotion(s, encounterId, Date.now()))
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
     barter: (index: number) => apply((s) => barterMerchant(s, index)),
     buyMerchant: (index: number) => apply((s) => buyMerchant(s, index)),
     pawn: (index: number) => apply((s) => pawnMerchant(s, index)),

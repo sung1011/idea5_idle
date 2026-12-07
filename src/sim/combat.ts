@@ -90,11 +90,11 @@ import type {
 } from './types'
 
 export const COMBAT_PARTY_MAX = 3
-/** 按阶超时：杂兵 / 精英 15 分钟，首领 30 分钟。 */
+/** 按阶超时：杂兵 / 精英 4 分钟，首领 7 分钟（提速后正常交战约 45 秒～3 分钟分胜负）。 */
 export const COMBAT_TIMEOUT_BY_RANK: Readonly<Record<EnemyRank, number>> = {
-  minion: 900,
-  elite: 900,
-  boss: 1800,
+  minion: 240,
+  elite: 240,
+  boss: 420,
 }
 /** 全局上限，等于首领超时。 */
 export const COMBAT_TIMEOUT_S = COMBAT_TIMEOUT_BY_RANK.boss
@@ -148,10 +148,10 @@ export const WORKER_COMBAT_BY_TIER: Readonly<Record<QualityTier, CombatStats>> =
 }
 
 /**
- * 单一底版。按两名约 5 档工人（atk 8 / spd 4，合计约 240 伤/分）来定。
- * 绿杂兵 HP ≈ 10 分钟。出手必须慢：敌人会集火，先倒下一人后 DPS 减半。
+ * 单一底版。按短平快 1～3 分钟战斗节奏标定：
+ * 绿杂兵 HP 560，出手间隔同步压缩，保留克制与品质碾压门槛同时告别漫长挂机等待。
  */
-export const ENEMY_COMBAT_BASE: CombatStats = { hp: 2400, atk: 2, spd: 32 }
+export const ENEMY_COMBAT_BASE: CombatStats = { hp: 560, atk: 2, spd: 12 }
 
 /**
  * 全阶共用强度乘区。SPD 是出手间隔，越小越快。
@@ -163,8 +163,8 @@ export const ENEMY_COMBAT_POWER_MUL: Readonly<{ atk: number; spd: number }> = {
 }
 
 /** 敌人出手间隔（秒）。叠完全部乘区后再夹到这个闭区间。 */
-export const ENEMY_SPD_MIN_S = 10
-export const ENEMY_SPD_MAX_S = 30
+export const ENEMY_SPD_MIN_S = 4
+export const ENEMY_SPD_MAX_S = 14
 
 /** 品质只微调 HP / ATK。橙首领再叠阶级倍率后约 20 分钟（×1.2）可斩杀。 */
 export const ENEMY_COMBAT_QUALITY_MUL: Readonly<Record<EncounterQuality, number>> = {

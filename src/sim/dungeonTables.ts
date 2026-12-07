@@ -23,7 +23,7 @@ export const DUNGEON_PARTY_MAX = 5
 /** 每张地牢单每天 1 次开战。 */
 export const DUNGEON_ATTEMPTS_PER_DAY = 1
 export const DUNGEON_STUN_S = 3
-export const DUNGEON_TIMEOUT_S = 1800
+export const DUNGEON_TIMEOUT_S = 480
 export const DUNGEON_TARGET_ROTATE_S = 18
 
 export const DUNGEON_NEEDS: EncounterNeedMap = { herb: 12, spice: 6, meal: 4, salve: 3 }
@@ -49,10 +49,10 @@ export const DUNGEON_CHAPTER_FX = {
   shieldFromChapter: 3,
 } as const
 
-/** 深渊狱卒：厚血、出手偏慢、攻击略高。 */
-export const DUNGEON_JAILER_STATS: CombatStats = { hp: 9600, atk: 6, spd: 5 }
-/** 黑市掮客：偏脆、出手更勤、攻击更高。 */
-export const DUNGEON_BROKER_STATS: CombatStats = { hp: 6200, atk: 7, spd: 3 }
+/** 深渊狱卒：厚血、出手偏慢、攻击略高（压缩至 2～3 分钟节奏）。 */
+export const DUNGEON_JAILER_STATS: CombatStats = { hp: 2400, atk: 6, spd: 5 }
+/** 黑市掮客：偏脆、出手更勤、攻击更高（压缩至 2～3 分钟节奏）。 */
+export const DUNGEON_BROKER_STATS: CombatStats = { hp: 1600, atk: 7, spd: 3 }
 export const DUNGEON_BOSS_STATS: CombatStats = DUNGEON_JAILER_STATS
 
 export const DUNGEON_AFFIX_IDS = [

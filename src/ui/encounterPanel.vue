@@ -16,6 +16,7 @@ import {
   isFighting,
 } from '../sim/combat'
 import { allMobilizeCandidates, mobilizationView, workerMobilizeStatus } from '../sim/mobilize'
+import { bestCombatEmergencyPotion, unclaimedPveLootCount } from '../sim/combatAid'
 import { encounterMobilization } from '../sim/mobilizeQuery'
 import { combatPhaseOf, encounterMarchCaption, formatRemainClock } from '../sim/march'
 import { createAssistWorker, pickCombatCandidates } from '../sim/combatAssist'
@@ -469,6 +470,28 @@ function pickRecommend(w: Worker) {
   return enc ? fighterRecommendLabel(w.combatAttrs, enc) : null
 }
 
+const pveLootCount = computed(() => unclaimedPveLootCount(game.save))
+const aidPotion = computed(() => bestCombatEmergencyPotion(game.save))
+
+function combatAidState(enc: EnemyEncounter): {
+  used: boolean
+  canUse: boolean
+  label: string
+} {
+  if (enc.combat?.emergencyPotionUsed) {
+    return { used: true, canUse: false, label: '已投药' }
+  }
+  const hasWounded = (enc.combat?.workers ?? []).some((w) => w.hp > 0 && w.hp < w.hpMax)
+  const pot = aidPotion.value
+  if (!pot) {
+    return { used: false, canUse: false, label: '无回血药' }
+  }
+  if (!hasWounded) {
+    return { used: false, canUse: false, label: `急援 · ${pot.label}×${pot.qty}` }
+  }
+  return { used: false, canUse: true, label: `投药 · ${pot.label}×${pot.qty}` }
+}
+
 function timedLine(enc: Encounter) {
   return timedOrderLine(enc, now.value)
 }
@@ -479,6 +502,12 @@ function timedLine(enc: Encounter) {
   <section class="panel encounter">
     <header class="page-head">
       <h2 class="title">PVE</h2>
+      <button
+        v-if="pveLootCount > 0"
+        type="button"
+        class="claim-all-btn"
+        @click="game.claimAllPve()"
+      >一键领奖 ({{ pveLootCount }})</button>
       <button type="button" class="codex-btn" @click="codexOpen = true">图鉴</button>
       <HelpMark @click="helpOpen = true" />
     </header>
@@ -686,6 +715,14 @@ function timedLine(enc: Encounter) {
             >{{ BATTLEFIELD_ACTS.claimed.label }}</ActButton>
             <template v-else-if="enemyCardButton(enc) === 'fighting'">
               <FightingMark v-if="liveFight(enc)" />
+              <button
+                v-if="liveFight(enc)"
+                type="button"
+                class="aid-btn"
+                :class="{ ready: combatAidState(enc).canUse, used: combatAidState(enc).used }"
+                :disabled="!combatAidState(enc).canUse"
+                @click="game.tossCombatPotion(enc.id)"
+              >{{ combatAidState(enc).label }}</button>
               <ActButton
                 v-if="canReinforceCombat(enc) && !cardRally(enc)"
                 :icon="BATTLEFIELD_ACTS.reinforce.icon"
@@ -867,14 +904,45 @@ function timedLine(enc: Encounter) {
 }
 
 .title {
-  margin: 0;
+  margin: 0 auto 0 0;
   font-size: 20px;
+}
+
+.claim-all-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-color: #2c7a24;
+  background: linear-gradient(180deg, #52c044 0%, #318a26 100%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 2px 0 #1f5c18;
 }
 
 .codex-btn {
   min-height: 32px;
-  margin-left: auto;
   padding: 4px 10px;
+}
+
+.aid-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1.5px solid #c99d62;
+  border-radius: 10px;
+  background: #f9efd9;
+  color: #5b3b18;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.aid-btn.ready {
+  border-color: #2f8530;
+  background: linear-gradient(180deg, #4db847 0%, #2f8a2a 100%);
+  color: #fff;
+}
+
+.aid-btn:disabled {
+  opacity: 0.62;
 }
 
 .board-nav {

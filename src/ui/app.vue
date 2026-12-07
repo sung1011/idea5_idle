@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { campDockCount, campDockTone } from '../sim/campDock'
+import { unclaimedPveLootCount } from '../sim/combatAid'
 import { playerDisplayName, type PlayerAvatarId } from '../sim/createSave'
 import { guideFuseCue, guideQuestFlashId, isGuideQuestFlash } from '../sim/guideQuest'
 import { xpToNextKnightLevel } from '../sim/knightLevel'
@@ -102,6 +103,7 @@ const dockLead = APP_TABS.slice(0, 2)
 const dockTail = APP_TABS.slice(2)
 const campCount = computed(() => campDockCount(game.save))
 const campTone = computed(() => campDockTone(game.save))
+const pveLootCount = computed(() => unclaimedPveLootCount(game.save))
 const campCue = computed(() => guideFuseCue(game.save, guideCampSheetOpen.value))
 const campButtonFlash = computed(() => {
   if (campCue.value === 'openCamp') return true
@@ -401,6 +403,7 @@ watch(addToHomeChoiceNow, (choice) => {
           <UiIcon :name="t.id" />
           <span>{{ t.label }}</span>
           <i v-if="tabLocked(t.id)" class="lock" aria-hidden="true" />
+          <b v-else-if="t.id === 'encounters' && pveLootCount > 0" class="loot-badge">领{{ pveLootCount }}</b>
           <i v-else-if="dockNotice(t.id)" class="notice" aria-hidden="true" />
         </button>
         <button
@@ -1122,6 +1125,21 @@ watch(addToHomeChoiceNow, (choice) => {
   border-radius: 50%;
   background: var(--danger);
   box-shadow: 0 0 0 2px var(--plate);
+}
+
+.dock button .loot-badge {
+  position: absolute;
+  top: -5px;
+  right: 4px;
+  padding: 1px 5px;
+  border: 1.5px solid #fff8e2;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #52c43a 0%, #2b8a1e 100%);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.25;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.38);
 }
 
 .dock button.on {

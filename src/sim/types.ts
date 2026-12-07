@@ -349,6 +349,8 @@ export type EnemyCombat = {
   returning?: CombatReturnee[]
   incoming?: CombatIncoming[]
   marchPlan?: CombatMarchPlan
+  /** 本场战斗是否已投过一次急援药剂。 */
+  emergencyPotionUsed?: boolean
 }
 
 export const WORKER_RACE_IDS = [
