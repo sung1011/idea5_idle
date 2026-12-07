@@ -10,6 +10,7 @@ import {
 import { selectStationFocus } from '../sim/stationFocus'
 import { claimDailyCommission, refreshDailyCommissions } from '../sim/dailyCommissions'
 import { claimAllPveLoot, useCombatEmergencyPotion } from '../sim/combatAid'
+import { claimBeastDailyMilestone, claimHerbDailyMilestone } from '../sim/pvpDailyMilestones'
 import {
   cancelMobilizeOrder,
   forceMobilizeOrder,
@@ -637,6 +638,16 @@ export const useGameStore = defineStore('game', () => {
     },
     buyMarketSupply: (supplyId: MarketGoldSupplyId) => {
       const res = apply((s) => buyMarketGoldSupply(s, supplyId))
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
+    claimHerbMilestone: (tier: 1 | 2 | 3) => {
+      const res = apply((s) => claimHerbDailyMilestone(s, tier))
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
+    claimBeastMilestone: (tier: 1 | 2 | 3) => {
+      const res = apply((s) => claimBeastDailyMilestone(s, tier))
       if (res.ok && res.message) pushFloatTip(res.message, 'ok')
       return res
     },

@@ -21,6 +21,7 @@ import ConsumeJumpItem from './consumeJumpItem.vue'
 import WorkerAvatar from './workerAvatar.vue'
 import { formatConsumeToken } from './encounterDeal'
 import { breakthroughChoices } from '../sim/beastCraft'
+import { beastStationRecipeViews, type BeastRecipeCardView } from '../sim/pvpDailyMilestones'
 import { itemQty } from '../sim/bank'
 import { useGameStore } from './gameStore'
 import { itemSourceFlashCategories, isItemSourceStationFlash } from './itemSource'
@@ -50,7 +51,20 @@ const helpOpen = ref(false)
 const coreOpen = ref(false)
 const beastCook = computed(() => props.stationId === 'cooking')
 const beastAlchemy = computed(() => props.stationId === 'alchemy')
+const beastRecipes = computed(() => {
+  if (props.stationId === 'cooking' || props.stationId === 'alchemy') {
+    return beastStationRecipeViews(game.save, props.stationId)
+  }
+  return []
+})
 const coreStations = computed(() => breakthroughChoices(game.save))
+
+function onBeastCraft(id: BeastRecipeCardView['id']) {
+  if (id === 'boneSoup') game.craftBoneSoup()
+  else if (id === 'hunterSkewer') game.craftHunterSkewer()
+  else if (id === 'beastFeast') game.craftBeastFeast()
+  else game.craftBeastOil()
+}
 const def = computed(() => STATION_DEF[props.stationId])
 const station = computed(() => game.save.stations[props.stationId])
 const cat = computed(() => selectedCategoryDef(game.save, props.stationId))
@@ -337,14 +351,32 @@ onUnmounted(() => window.removeEventListener('keydown', onHelpKey))
         <p v-if="station.craftNotice" class="note">{{ station.craftNotice }}</p>
         <p v-if="stallLine" class="note jam">{{ stallLine }}</p>
         <section v-if="beastCook || beastAlchemy" class="beast-craft" aria-label="兽材料理">
-          <h3>兽材料理</h3>
-          <template v-if="beastCook">
-            <ActButton icon="crate" kind="primary" tone="produce" cost="兽骨 1 · 肉 10" @click="game.craftBoneSoup()">骨汤</ActButton>
-            <ActButton icon="crate" kind="primary" tone="produce" cost="兽筋 1 · 香料 10" @click="game.craftHunterSkewer()">猎人肉串</ActButton>
-            <ActButton icon="crate" kind="primary" tone="produce" cost="心脏 1 · 肉 20 · 香料 10" @click="game.craftBeastFeast()">酋长宴</ActButton>
-          </template>
-          <ActButton v-if="beastAlchemy" icon="crate" kind="primary" tone="produce" cost="困兽油脂 1 · 草 10" @click="game.craftBeastOil()">狂兽油</ActButton>
-          <ActButton icon="crate" kind="primary" tone="produce" cost="困兽之核 ×1" :disabled="itemQty(game.save, 'beastCore') < 1" @click="coreOpen = true">困兽之核突破</ActButton>
+          <div class="beast-head">
+            <h3>兽材料理</h3>
+            <span>兽材来源：PVP 困兽挑战宝箱 / 日结</span>
+          </div>
+          <div v-for="rec in beastRecipes" :key="rec.id" class="beast-recipe-card">
+            <div class="beast-recipe-meta">
+              <b>{{ rec.title }} <small>{{ rec.outputBadge }}</small></b>
+              <span>{{ rec.effect }}</span>
+            </div>
+            <ActButton
+              icon="crate"
+              kind="primary"
+              tone="produce"
+              :cost="rec.costLine"
+              :disabled="!rec.canCraft"
+              @click="onBeastCraft(rec.id)"
+            >制作{{ rec.title.replace(/ ×\d+$/, '') }}</ActButton>
+          </div>
+          <ActButton
+            icon="crate"
+            kind="primary"
+            tone="produce"
+            :cost="`困兽之核 ${itemQty(game.save, 'beastCore')}/1（直接升站点 1 级）`"
+            :disabled="itemQty(game.save, 'beastCore') < 1"
+            @click="coreOpen = true"
+          >困兽之核突破</ActButton>
         </section>
         <div class="actions">
           <button type="button" @click="onWorker">苦工详情</button>
@@ -459,11 +491,65 @@ header {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 10px;
+  border: 1.5px solid #d5b47c;
+  border-radius: 12px;
+  background: rgba(255, 249, 236, 0.88);
+}
+
+.beast-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .beast-craft h3 {
   margin: 0;
   font-size: 14px;
+}
+
+.beast-head span {
+  color: #825624;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.beast-recipe-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid #e2cca4;
+  border-radius: 10px;
+  background: rgba(255, 253, 247, 0.95);
+}
+
+.beast-recipe-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.beast-recipe-meta b {
+  font-size: 13px;
+  color: #4a2b0e;
+}
+
+.beast-recipe-meta b small {
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #efe0c0;
+  color: #70491e;
+  font-size: 10.5px;
+}
+
+.beast-recipe-meta span {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6f502d;
 }
 
 .craft {

@@ -798,6 +798,10 @@ export type HerbPvpState = {
   /** 最近一次日结发给玩家的奖励文案。没有是空串。 */
   lastRewardText: string
   offline: HerbOfflineNote | null
+  /** 当日玩家已完成除草的块数（跨日清零）。 */
+  dayCleared?: number
+  /** 当日已领取的即时进度宝箱档位（1 / 2 / 3）。 */
+  dayMilestonesClaimed?: number[]
 }
 
 /** 限时商人的一笔货。 */
@@ -1164,6 +1168,10 @@ export type BeastPvpState = {
   auto: boolean
   lastRewardText: string
   offline: BeastOfflineNote | null
+  /** 当日玩家已发起困兽挑战的场次（跨日清零）。 */
+  dayChallenges?: number
+  /** 当日已领取的即时讨伐宝箱档位（1 / 2 / 3）。 */
+  dayMilestonesClaimed?: number[]
 }
 
 export type EncounterQuality = 'gray' | 'green' | 'blue' | 'purple' | 'orange'

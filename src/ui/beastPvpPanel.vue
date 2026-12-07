@@ -5,6 +5,7 @@ import { COMBAT_ATTR_LABEL } from '../sim/combatAttrs'
 import { beastHud, formatBeastDuration, takeBeastFx } from '../sim/beastPvp'
 import { allMobilizeCandidates, mobilizationView, workerMobilizeStatus } from '../sim/mobilize'
 import { beastMobilization } from '../sim/mobilizeQuery'
+import { beastDailyMilestoneViews, beastTodayChallengeCount } from '../sim/pvpDailyMilestones'
 import type { Worker } from '../sim/types'
 import ActButton from './actButton.vue'
 import BeastIcon from './beastIcon.vue'
@@ -40,6 +41,8 @@ const candidates = computed(() => {
 })
 
 const beastRally = computed(() => mobilizationView(game.save, beastMobilization(game.save)))
+const beastMilestones = computed(() => beastDailyMilestoneViews(game.save))
+const todayChallenges = computed(() => beastTodayChallengeCount(game.save))
 
 const hpPct = computed(() => {
   if (hud.value.killed || hud.value.hpMax <= 0) return 0
@@ -216,6 +219,28 @@ onUnmounted(() => {
       </button>
       <p v-if="staminaOpen" class="bubble">{{ staminaBubble }}</p>
     </div>
+
+    <section class="daily-chests" aria-label="今日困兽讨伐宝箱">
+      <div class="chest-head">
+        <b>今日讨伐宝箱 · 即领兽材</b>
+        <span>今日已战 {{ todayChallenges }} 场（兽材可在烹饪/炼金做传奇料理）</span>
+      </div>
+      <div class="chest-grid">
+        <button
+          v-for="m in beastMilestones"
+          :key="m.tier"
+          type="button"
+          class="chest-btn"
+          :class="{ ready: m.claimable, done: m.claimed }"
+          :disabled="!m.claimable"
+          @click="game.claimBeastMilestone(m.tier)"
+        >
+          <b>{{ m.claimed ? '✓ ' : '🎁 ' }}{{ m.title }}</b>
+          <small>{{ m.rewardLabel }}</small>
+          <em>{{ m.claimed ? '已领' : m.claimable ? '点击开箱' : `${Math.min(m.current, m.need)}/${m.need}` }}</em>
+        </button>
+      </div>
+    </section>
 
     <section class="board" aria-label="本组输出排行">
       <h3>本组输出 · 日结 {{ formatBeastDuration(hud.dayRemainS) }} · 你第 {{ hud.rank }} 名</h3>
@@ -503,6 +528,87 @@ onUnmounted(() => {
   border: 1.5px solid #8c7a64;
   background: #f5efe4;
   color: #4e3f2e;
+}
+
+.daily-chests {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1.5px solid #c99d55;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 249, 232, 0.96), rgba(244, 229, 196, 0.92));
+}
+
+.chest-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.chest-head b {
+  color: #54320f;
+}
+
+.chest-head span {
+  color: #7c5426;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.chest-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.chest-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border: 1.5px solid #cbb183;
+  border-radius: 10px;
+  background: #fffaf0;
+  color: #4d3113;
+  text-align: center;
+}
+
+.chest-btn b {
+  font-size: 11.5px;
+}
+
+.chest-btn small {
+  font-size: 10px;
+  font-weight: 700;
+  color: #755027;
+  line-height: 1.25;
+}
+
+.chest-btn em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 900;
+  color: #8a6a43;
+}
+
+.chest-btn.ready {
+  border-color: #2f8728;
+  background: linear-gradient(180deg, #efffe6 0%, #d4f7c2 100%);
+  box-shadow: 0 2px 0 rgba(47, 135, 40, 0.3);
+}
+
+.chest-btn.ready em {
+  color: #216e1b;
+}
+
+.chest-btn.done {
+  opacity: 0.62;
+  background: #ebe3d2;
 }
 
 @keyframes flash {

@@ -518,16 +518,15 @@ describe('unlock-gated main need pool', () => {
     expect(mainNeedItemPool(poolSave(8))).toContain('roast')
     expect(mainNeedItemPool(poolSave(8))).toContain('stew')
     expect(mainNeedItemPool(poolSave(8))).not.toContain('ore')
-    expect(mainNeedItemPool(poolSave(15))).not.toContain('ore')
-    expect(mainNeedItemPool(poolSave(16))).toContain('ore')
-    expect(mainNeedItemPool(poolSave(16))).toContain('ironOre')
-    expect(mainNeedItemPool(poolSave(16))).toContain('mithrilOre')
-    expect(mainNeedItemPool(poolSave(16))).not.toContain('runeSharp')
-    expect(mainNeedItemPool(poolSave(18))).toContain('runeSharp')
-    expect(mainNeedItemPool(poolSave(18))).toContain(ANY_RUNE_ITEM_ID)
+    expect(mainNeedItemPool(poolSave(9))).toContain('ore')
+    expect(mainNeedItemPool(poolSave(9))).toContain('ironOre')
+    expect(mainNeedItemPool(poolSave(9))).toContain('mithrilOre')
+    expect(mainNeedItemPool(poolSave(11))).not.toContain('runeSharp')
+    expect(mainNeedItemPool(poolSave(12))).toContain('runeSharp')
+    expect(mainNeedItemPool(poolSave(12))).toContain(ANY_RUNE_ITEM_ID)
     expect(mainNeedItemPool()).toEqual(['herb', 'spice'])
     expect(MAIN_NEED_ITEM_POOL).toEqual(
-      mainNeedItemPool(poolSave(18, { stations: { alchemy: { stationLevel: 7 } } })),
+      mainNeedItemPool(poolSave(12, { stations: { alchemy: { stationLevel: 7 } } })),
     )
     expect(MAIN_NEED_ITEM_POOL).toEqual(
       expect.arrayContaining([...unlockedPotionIds(7), ANY_POTION_ITEM_ID]),
@@ -699,8 +698,8 @@ describe('main need wildcards', () => {
   it('includes potion wildcards at knight 1 and rune wildcards only after inscription', () => {
     expect(isAllowedMainNeedKind(ANY_POTION_ITEM_ID, mainNeedItemPool({ knightLevel: 1 }))).toBe(false)
     expect(isAllowedMainNeedKind(ANY_POTION_ITEM_ID, mainNeedItemPool({ knightLevel: 2, openedModules: ['alchemy'] }))).toBe(true)
-    expect(isAllowedMainNeedKind(ANY_RUNE_ITEM_ID, mainNeedItemPool(poolSave(17)))).toBe(false)
-    expect(isAllowedMainNeedKind(ANY_RUNE_ITEM_ID, mainNeedItemPool(poolSave(18)))).toBe(true)
+    expect(isAllowedMainNeedKind(ANY_RUNE_ITEM_ID, mainNeedItemPool(poolSave(11)))).toBe(false)
+    expect(isAllowedMainNeedKind(ANY_RUNE_ITEM_ID, mainNeedItemPool(poolSave(12)))).toBe(true)
     expect(itemProducerStation(ANY_POTION_ITEM_ID)).toBe('alchemy')
     expect(itemProducerStation(ANY_RUNE_ITEM_ID)).toBe('inscription')
   })

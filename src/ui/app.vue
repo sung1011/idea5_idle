@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { campDockCount, campDockTone } from '../sim/campDock'
 import { unclaimedPveLootCount } from '../sim/combatAid'
+import { hasClaimablePvpMilestone } from '../sim/pvpDailyMilestones'
 import { playerDisplayName, type PlayerAvatarId } from '../sim/createSave'
 import { guideFuseCue, guideQuestFlashId, isGuideQuestFlash } from '../sim/guideQuest'
 import { xpToNextKnightLevel } from '../sim/knightLevel'
@@ -205,7 +206,12 @@ function dockNotice(id: (typeof APP_TABS)[number]['id']) {
   if (tabLocked(id)) return false
   if (id === 'tech') return moduleNoticeOn(game.save, 'tech')
   if (id === 'pvp') {
-    return moduleNoticeOn(game.save, 'herb') || moduleNoticeOn(game.save, 'beast') || moduleNoticeOn(game.save, 'treasure')
+    return (
+      moduleNoticeOn(game.save, 'herb') ||
+      moduleNoticeOn(game.save, 'beast') ||
+      moduleNoticeOn(game.save, 'treasure') ||
+      hasClaimablePvpMilestone(game.save)
+    )
   }
   return false
 }

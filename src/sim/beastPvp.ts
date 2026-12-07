@@ -764,6 +764,8 @@ function freshBeast(save: Save, state: BeastPvpState, now: number): void {
   state.killed = false
   state.reacts = blankReacts()
   state.playerDamage = 0
+  state.dayChallenges = 0
+  state.dayMilestonesClaimed = []
   state.recent = []
   state.fight = null
   state.rivals = createRivals(save, state)
@@ -1062,6 +1064,7 @@ export function startBeastFight(save: Save, workerIds: readonly string[]): Actio
     party.push(worker)
   }
   state.stamina -= BEAST_STAMINA_COST
+  state.dayChallenges = Math.max(0, Math.floor(state.dayChallenges ?? 0)) + 1
   state.fight = makeFight(save, party, state.auto)
   const names = party.map((worker) => worker.name ?? '苦工').join('、')
   return { ok: true, message: `${names} 上阵，花 ${BEAST_STAMINA_COST} 体力` }

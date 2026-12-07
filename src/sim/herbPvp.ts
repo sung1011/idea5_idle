@@ -874,6 +874,7 @@ function rememberHarvest(state: HerbPvpState, itemId: string, qty: number): void
 
 function grantPlayerLoot(save: Save, plot: HerbPlot, offline: boolean): void {
   const state = save.herbPvp
+  state.dayCleared = Math.max(0, Math.floor(state.dayCleared ?? 0)) + 1
   if (plot.kind === 'common' && plot.payload in ITEM_DEF && plot.qty > 0) {
     const itemId = plot.payload as ItemId
     addToBank(save, itemId, plot.qty)
@@ -1264,6 +1265,8 @@ function rollDay(save: Save, now: number, offline: boolean): void {
   const diamonds = pvpRankDiamonds(rank)
   if (diamonds > 0) save.diamonds += diamonds
   state.playerScore = 0
+  state.dayCleared = 0
+  state.dayMilestonesClaimed = []
   for (const rival of state.rivals) rival.score = 0
   state.lastRewardText = text
   state.dayKey = key
