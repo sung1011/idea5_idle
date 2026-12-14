@@ -1059,9 +1059,19 @@ h2 {
 }
 
 .talent-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 3px;
+  border: 1.5px solid #5a3a1c;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8e2, #ecd7a4);
+  box-shadow: 0 1px 0 rgba(58, 34, 8, 0.5);
   font-style: normal;
-  font-size: 11px;
-  margin-left: 2px;
+  font-size: 9px;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 .hp-track {

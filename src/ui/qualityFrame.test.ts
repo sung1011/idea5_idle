@@ -12,6 +12,6 @@ describe('十档材质头像框', () => {
 
   it('每种材质都有样式，幻彩旋转带减弱动效兜底', () => {
     for (const m of QUALITY_FRAME_MATERIALS) expect(avatarSrc).toContain(`.mat-${m} {`)
-    expect(avatarSrc).toMatch(/prefers-reduced-motion: reduce\) \{ \.mat-prism \{ animation: none/)
+    expect(avatarSrc).toMatch(/prefers-reduced-motion: reduce\) \{ \.mat-prism \.mat-frame \{ animation: none/)
   })
 })

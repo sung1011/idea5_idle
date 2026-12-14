@@ -1250,11 +1250,13 @@ watch(addToHomeChoiceNow, (choice) => {
   stroke-linejoin: round;
   paint-order: stroke fill;
 }
-.dock .ui-ico.ico-workshop { color: #f09a3a; }
-.dock .ui-ico.ico-encounters { color: #5fa8e8; }
+.dock .ui-ico.ico-workshop { color: #e8821a; }
+.dock .ui-ico.ico-encounters { color: #2f7ad8; }
 .dock .ui-ico.ico-pvp { color: #e2574a; }
 .dock .ui-ico.ico-tech { color: #b68af0; }
 .dock .ui-ico.ico-workers { color: #ffd45a; }
+.dock button.on .ui-ico { color: #fff4c8; }
+.dock button .ui-ico { width: 24px; height: 24px; }
 .dock button.camp-fab {
   border-color: #3a2208;
   background:

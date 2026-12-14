@@ -42,9 +42,9 @@ defineProps<{
   aspect-ratio: 1;
   padding: 0;
   gap: 0;
-  border: 2px solid var(--gold-deep);
+  border: 2px solid currentColor;
   border-radius: 6px;
-  box-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1.5px 0 rgba(58, 34, 8, 0.55);
   background: var(--slot);
   color: var(--ink);
   font-style: normal;
@@ -61,6 +61,7 @@ defineProps<{
   width: 14px;
   height: 14px;
   fill: currentColor;
+  filter: drop-shadow(0 0 0.6px currentColor);
   animation: reveal-in var(--motion) ease;
 }
 
