@@ -294,13 +294,14 @@ onUnmounted(() => {
   border: 3px solid var(--stroke);
   border-radius: 16px;
   background:
-    var(--wood-grain),
-    linear-gradient(180deg, #6e4120 0%, #442610 100%);
-  background-blend-mode: multiply, normal;
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, rgba(0, 0, 0, 0.05) 2px 4px),
+    linear-gradient(180deg, #5a3a22 0%, #3a2214 100%);
+  outline: 1.5px dashed rgba(244, 204, 138, 0.55);
+  outline-offset: -6px;
   box-shadow:
     0 3px 0 var(--stroke-deep),
-    inset 0 1.5px 0 rgba(255, 228, 178, 0.32),
-    inset 0 -2px 4px rgba(18, 8, 2, 0.45);
+    inset 0 1.5px 0 rgba(255, 228, 178, 0.28),
+    inset 0 -2px 4px rgba(18, 8, 2, 0.5);
 }
 
 .potion-row {
@@ -323,13 +324,14 @@ onUnmounted(() => {
   justify-content: center;
   gap: 3px;
   padding: 8px 4px 16px;
-  border: 2.5px solid var(--stroke);
+  border: 2.5px solid #b98a2e;
   border-radius: 14px;
   background: var(--parchment-face);
   background-blend-mode: multiply, normal;
   box-shadow:
     inset 0 1.5px 0 rgba(255, 252, 240, 0.8),
-    0 3px 0 var(--stroke-deep);
+    0 0 0 1.5px #5a3a0c,
+    0 3px 0 1.5px var(--stroke-deep);
   color: #4a2a0e;
   transition: transform 0.08s ease, box-shadow 0.08s ease;
 }

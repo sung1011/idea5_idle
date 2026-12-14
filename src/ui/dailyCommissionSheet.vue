@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PaintedIcon from './paintedIcon.vue'
 import { computed, onMounted, onUnmounted } from 'vue'
 import {
   commissionRefreshRemainS,
@@ -39,7 +40,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <div class="bonus-banner">
           <div class="bonus-copy">
             <b>部落犒赏进度 · {{ bonus.step }} / {{ bonus.need }}</b>
-            <span>每完成 {{ bonus.need }} 单额外加赠 💎{{ bonus.bonusDiamonds }}（累计已交 {{ bonus.completedTotal }} 单）</span>
+            <span>每完成 {{ bonus.need }} 单额外加赠 <PaintedIcon name="gem" />{{ bonus.bonusDiamonds }}（累计已交 {{ bonus.completedTotal }} 单）</span>
           </div>
           <div class="bonus-dots" aria-hidden="true">
             <i v-for="n in bonus.need" :key="n" :class="{ lit: n <= bonus.step }" />
@@ -51,8 +52,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
             <div class="comm-top">
               <b>{{ row.title }}</b>
               <span class="rewards">
-                <em>🪙+{{ row.gold }}</em>
-                <em>💎+{{ row.diamonds }}</em>
+                <em><PaintedIcon name="coin" />+{{ row.gold }}</em>
+                <em><PaintedIcon name="gem" />+{{ row.diamonds }}</em>
                 <em>酋长经验+{{ row.xp }}</em>
               </span>
             </div>

@@ -98,7 +98,7 @@
   width: 56px;
   height: 80px;
   background-image: url('../assets/icons/encounters.webp');
-  background-size: 400% auto;
+  background-size: 400% 100%;
 }
 
 .sprite-encounter.enemy {

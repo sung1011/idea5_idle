@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PaintedIcon from './paintedIcon.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { allMobilizeCandidates, mobilizationView, workerMobilizeStatus } from '../sim/mobilize'
 import { herbPlotMobilization, mobilizationsOf } from '../sim/mobilizeQuery'
@@ -354,7 +355,7 @@ function plotAria(plot: HerbPlot, spot: ReturnType<typeof herbPlotSpot>): string
           :disabled="!m.claimable"
           @click="game.claimHerbMilestone(m.tier)"
         >
-          <b>{{ m.claimed ? '✓ ' : '🎁 ' }}{{ m.title }}</b>
+          <b><PaintedIcon :name="m.claimed ? 'check' : 'gift'" /> {{ m.title }}</b>
           <small>{{ m.rewardLabel }}</small>
           <em>{{ m.claimed ? '已领' : m.claimable ? '点击开箱' : `${Math.min(m.current, m.need)}/${m.need}` }}</em>
         </button>

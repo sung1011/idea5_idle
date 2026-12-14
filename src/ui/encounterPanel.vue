@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PaintedIcon from './paintedIcon.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ENEMY_RANK_LABEL, enemyWeaknessView, fighterRecommendLabel } from '../sim/combatAttrs'
 import ActButton from './actButton.vue'
@@ -595,7 +596,7 @@ function timedLine(enc: Encounter) {
         :disabled="game.save.gold < MARKET_GOLD_SUPPLIES.greenRecruit.priceGold"
         @click="game.buyMarketSupply('greenRecruit')"
       >
-        {{ MARKET_GOLD_SUPPLIES.greenRecruit.label }} · 🪙{{ MARKET_GOLD_SUPPLIES.greenRecruit.priceGold }}
+        {{ MARKET_GOLD_SUPPLIES.greenRecruit.label }} · <PaintedIcon name="coin" />{{ MARKET_GOLD_SUPPLIES.greenRecruit.priceGold }}
       </button>
       <button
         type="button"
@@ -603,7 +604,7 @@ function timedLine(enc: Encounter) {
         :disabled="game.save.gold < MARKET_GOLD_SUPPLIES.herbProbe.priceGold"
         @click="game.buyMarketSupply('herbProbe')"
       >
-        {{ MARKET_GOLD_SUPPLIES.herbProbe.label }} · 🪙{{ MARKET_GOLD_SUPPLIES.herbProbe.priceGold }}
+        {{ MARKET_GOLD_SUPPLIES.herbProbe.label }} · <PaintedIcon name="coin" />{{ MARKET_GOLD_SUPPLIES.herbProbe.priceGold }}
       </button>
     </div>
 

@@ -132,3 +132,14 @@ export function campAvatarRingStyle(
     boxShadow: `${CAMP_RING_OUTLINE}${glow}`,
   }
 }
+
+/** 十档材质头像框：原木麻绳→藤蔓→锻铁→青铜→秘银→熔岩→耀金→血玉→星辉→幻彩。 */
+export const QUALITY_FRAME_MATERIALS = [
+  'rope', 'vine', 'iron', 'bronze', 'mithril', 'lava', 'gilded', 'jade', 'stargold', 'prism',
+] as const
+export type QualityFrameMaterial = (typeof QUALITY_FRAME_MATERIALS)[number]
+
+/** 脏档落到原木框，不抛。 */
+export function qualityFrameMaterial(tier: unknown): QualityFrameMaterial {
+  return QUALITY_FRAME_MATERIALS[workerQualityDef(hydrateQualityTier(tier)).tier - 1]
+}

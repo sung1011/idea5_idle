@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PaintedIcon from './paintedIcon.vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { workerMatchesWeakness } from '../sim/combatAttrs'
 import { COMBAT_ATTR_LABEL } from '../sim/combatAttrs'
@@ -235,7 +236,7 @@ onUnmounted(() => {
           :disabled="!m.claimable"
           @click="game.claimBeastMilestone(m.tier)"
         >
-          <b>{{ m.claimed ? '✓ ' : '🎁 ' }}{{ m.title }}</b>
+          <b><PaintedIcon :name="m.claimed ? 'check' : 'gift'" /> {{ m.title }}</b>
           <small>{{ m.rewardLabel }}</small>
           <em>{{ m.claimed ? '已领' : m.claimable ? '点击开箱' : `${Math.min(m.current, m.need)}/${m.need}` }}</em>
         </button>

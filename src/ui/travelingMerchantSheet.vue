@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PaintedIcon from './paintedIcon.vue'
 import { computed } from 'vue'
 import { bankQty } from '../sim/bank'
 import { ITEM_DEF } from '../sim/tables'
@@ -62,7 +63,7 @@ function onDeliver() {
     <section class="gold-shop" aria-label="金币精选货架">
       <div class="shop-head">
         <h2>金币精选货架</h2>
-        <span>当前 🪙 {{ game.save.gold }}</span>
+        <span>当前 <PaintedIcon name="coin" /> {{ game.save.gold }}</span>
       </div>
       <ul class="shop-grid">
         <li v-for="good in goldGoods" :key="good.id" class="shop-item" :class="{ sold: good.left <= 0 }">
@@ -76,7 +77,7 @@ function onDeliver() {
             :disabled="!good.affordable"
             @click="game.buyMerchantGoldGood(good.id)"
           >
-            {{ good.left <= 0 ? '售罄' : `🪙 ${good.priceGold}` }}
+            <template v-if="good.left <= 0">售罄</template><template v-else><PaintedIcon name="coin" /> {{ good.priceGold }}</template>
           </button>
         </li>
       </ul>

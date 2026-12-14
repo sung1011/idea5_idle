@@ -7,7 +7,7 @@ defineProps<{
 </script>
 
 <template>
-  <svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true">
+  <svg class="ui-ico" :class="`ico-${name}`" viewBox="0 0 16 16" aria-hidden="true">
     <path v-for="(d, i) in uiIconPaths(name)" :key="i" :d="d" />
   </svg>
 </template>

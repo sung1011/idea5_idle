@@ -1242,4 +1242,37 @@ watch(addToHomeChoiceNow, (choice) => {
     animation: none;
   }
 }
+
+/* 厚涂图标：粗深棕描边 + 各页签主色填充；战鼓营地钮：鼓面 + 鼓边铆钉带。 */
+.dock .ui-ico path {
+  stroke: #3a2208;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+.dock .ui-ico.ico-workshop { color: #f09a3a; }
+.dock .ui-ico.ico-encounters { color: #5fa8e8; }
+.dock .ui-ico.ico-pvp { color: #e2574a; }
+.dock .ui-ico.ico-tech { color: #b68af0; }
+.dock .ui-ico.ico-workers { color: #ffd45a; }
+.dock button.camp-fab {
+  border-color: #3a2208;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 248, 224, 0.5), transparent 58%),
+    repeating-conic-gradient(from 0deg, #8a4f22 0 15deg, #6a3814 15deg 30deg);
+  box-shadow:
+    0 4px 0 var(--stroke-deep),
+    0 6px 14px rgba(0, 0, 0, 0.38),
+    inset 0 0 0 5px #e8c27a,
+    inset 0 0 0 7px #3a2208,
+    inset 0 -6px 8px rgba(60, 30, 8, 0.28);
+}
+.dock button.camp-fab.ready,
+.dock button.camp-fab.blocked {
+  box-shadow:
+    0 4px 0 var(--stroke-deep),
+    0 0 16px rgba(248, 174, 40, 0.45),
+    inset 0 0 0 5px #e8c27a,
+    inset 0 0 0 7px #3a2208;
+}
 </style>

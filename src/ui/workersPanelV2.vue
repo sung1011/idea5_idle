@@ -2208,4 +2208,20 @@ onUnmounted(() => {
   text-align: center;
 }
 
+
+/* 垂挂旗帜：燕尾下摆 + 黄铜上沿 + 布纹，颜色沿用各工位主色。 */
+.roster-v2:not(.sheet-ops) .station-name {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%);
+  border-top: 3px solid #d9a93e;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 2px, rgba(0, 0, 0, 0.06) 2px 4px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.18));
+  background-blend-mode: overlay;
+}
+.roster-v2:not(.sheet-ops) [data-station-card='herbalism'] .station-name { background-color: #2f9a44; }
+.roster-v2:not(.sheet-ops) [data-station-card='alchemy'] .station-name { background-color: #7a3fa8; }
+.roster-v2:not(.sheet-ops) [data-station-card='hunting'] .station-name { background-color: #d98320; }
+.roster-v2:not(.sheet-ops) [data-station-card='cooking'] .station-name { background-color: #c4491f; }
+.roster-v2:not(.sheet-ops) [data-station-card='mining'] .station-name { background-color: #2f67b0; }
+.roster-v2:not(.sheet-ops) [data-station-card='inscription'] .station-name { background-color: #9a6a1c; }
 </style>
