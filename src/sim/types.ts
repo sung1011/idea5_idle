@@ -351,6 +351,10 @@ export type EnemyCombat = {
   marchPlan?: CombatMarchPlan
   /** 本场战斗是否已投过一次急援药剂。 */
   emergencyPotionUsed?: boolean
+  /** 酋长战吼持续截止时间戳（ms）。 */
+  warcryUntil?: number
+  /** 酋长战吼下次可用时间戳（ms）。 */
+  warcryNextAt?: number
 }
 
 export const WORKER_RACE_IDS = [

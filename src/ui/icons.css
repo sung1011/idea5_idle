@@ -93,12 +93,12 @@
   background-position: 100% 100%;
 }
 
-/* 敌人 / 地精奸商 / 路人 / 地精当铺 · 1×4 */
+/* 遭遇立绘 · 1×8：步兵 / 黑市地精 / 路人 / 当铺 / 精英圣骑 / 火焰首领 / 牛头人工匠 / 地精大宗商 */
 .sprite-encounter {
   width: 56px;
   height: 80px;
   background-image: url('../assets/icons/encounters.webp');
-  background-size: 400% 100%;
+  background-size: 800% 100%;
 }
 
 .sprite-encounter.enemy {
@@ -107,16 +107,30 @@
 
 .sprite-encounter.shady,
 .sprite-encounter.blackMerchant {
-  background-position: 33.333% 50%;
+  background-position: 14.2857% 50%;
 }
 
-.sprite-encounter.passerby,
-.sprite-encounter.artisan {
-  background-position: 66.667% 50%;
+.sprite-encounter.passerby {
+  background-position: 28.5714% 50%;
 }
 
 .sprite-encounter.pawnshop,
-.sprite-encounter.pawn,
+.sprite-encounter.pawn {
+  background-position: 42.8571% 50%;
+}
+
+.sprite-encounter.enemy-elite {
+  background-position: 57.1429% 50%;
+}
+
+.sprite-encounter.enemy-boss {
+  background-position: 71.4286% 50%;
+}
+
+.sprite-encounter.artisan {
+  background-position: 85.7143% 50%;
+}
+
 .sprite-encounter.bulkBuy {
   background-position: 100% 50%;
 }

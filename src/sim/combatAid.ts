@@ -1,12 +1,66 @@
 import { bankQty, takeFromBank } from './bank'
-import { COMBAT_LOG_CAP, isCombatLost, isCombatWon, isFighting } from './combat'
+import { chipEnemyShield, COMBAT_LOG_CAP, isCombatLost, isCombatWon, isFighting } from './combat'
 import { claimDungeonChest, dungeonEncounters } from './dungeon'
 import { isDungeonEncounter } from './dungeonTables'
 import { claimLoot } from './encounters'
 import { isModuleUnlocked } from './moduleUnlock'
 import { combatPhaseOf } from './march'
 import { ITEM_DEF } from './tables'
-import type { ActionResult, EnemyEncounter, PotionItemId, Save } from './types'
+import type { ActionResult, EnemyCombat, EnemyEncounter, PotionItemId, Save } from './types'
+
+export const WARCRY_COOLDOWN_MS = 25_000
+export const WARCRY_DURATION_MS = 5_000
+export const WARCRY_SPD_MUL = 1.4
+
+export function isCombatWarcryActive(combat: EnemyCombat | null | undefined, now: number): boolean {
+  return !!combat && typeof combat.warcryUntil === 'number' && combat.warcryUntil > now
+}
+
+export function combatWarcryCooldownS(combat: EnemyCombat | null | undefined, now: number): number {
+  if (!combat || typeof combat.warcryNextAt !== 'number' || combat.warcryNextAt <= now) return 0
+  return Math.ceil((combat.warcryNextAt - now) / 1000)
+}
+
+/** 酋长战吼：25 秒冷却，全队 5 秒攻速 +40% 并立刻削减敌方 1 点护盾（可触发破防）。 */
+export function triggerCombatWarcry(
+  save: Save,
+  encounterId: string,
+  now = Date.now(),
+): ActionResult {
+  const enc = findBattleEncounter(save, encounterId)
+  if (!enc || !enc.combat) return { ok: false, reason: '该场战斗尚未开始' }
+  const combat = enc.combat
+  if (combat.outcome || combatPhaseOf(combat) !== 'fighting') {
+    return { ok: false, reason: '当前不在交战阶段' }
+  }
+  const cd = combatWarcryCooldownS(combat, now)
+  if (cd > 0) return { ok: false, reason: `战吼冷却中（还剩 ${cd} 秒）` }
+  const living = combat.workers.filter((w) => w.hp > 0)
+  if (!living.length) return { ok: false, reason: '场上没有可激励的苦工' }
+
+  combat.warcryUntil = now + WARCRY_DURATION_MS
+  combat.warcryNextAt = now + WARCRY_COOLDOWN_MS
+  // 立刻把场内存活苦工的剩余蓄力缩短，让点击瞬间就有提速手感
+  for (const fighter of living) {
+    if (fighter.nextActAt > now) {
+      fighter.nextActAt = now + Math.max(120, Math.round((fighter.nextActAt - now) / WARCRY_SPD_MUL))
+    }
+  }
+  const broke = chipEnemyShield(save, enc, 1, now)
+  combat.logs.push({
+    at: now,
+    text: broke
+      ? '酋长发出战吼！全队攻速 +40%，一举震碎敌方护盾！'
+      : '酋长发出战吼！全队 5 秒攻速 +40%，震落敌方 1 点护盾！',
+  })
+  if (combat.logs.length > COMBAT_LOG_CAP) {
+    combat.logs.splice(0, combat.logs.length - COMBAT_LOG_CAP)
+  }
+  return {
+    ok: true,
+    message: broke ? '战吼破盾！全队攻速 +40%' : '战吼生效：全队攻速 +40%，破盾 -1',
+  }
+}
 
 export const COMBAT_EMERGENCY_POTIONS: readonly PotionItemId[] = [
   'salve',

@@ -9,7 +9,7 @@ import {
 } from '../sim/workshopDispatch'
 import { selectStationFocus } from '../sim/stationFocus'
 import { claimDailyCommission, refreshDailyCommissions } from '../sim/dailyCommissions'
-import { claimAllPveLoot, useCombatEmergencyPotion } from '../sim/combatAid'
+import { claimAllPveLoot, triggerCombatWarcry, useCombatEmergencyPotion } from '../sim/combatAid'
 import { claimBeastDailyMilestone, claimHerbDailyMilestone } from '../sim/pvpDailyMilestones'
 import {
   cancelMobilizeOrder,
@@ -599,6 +599,11 @@ export const useGameStore = defineStore('game', () => {
     },
     tossCombatPotion: (encounterId: string) => {
       const res = apply((s) => useCombatEmergencyPotion(s, encounterId, Date.now()))
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
+    triggerWarcry: (encounterId: string) => {
+      const res = apply((s) => triggerCombatWarcry(s, encounterId, Date.now()))
       if (res.ok && res.message) pushFloatTip(res.message, 'ok')
       return res
     },

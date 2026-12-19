@@ -17,7 +17,12 @@ import {
   isFighting,
 } from '../sim/combat'
 import { allMobilizeCandidates, mobilizationView, workerMobilizeStatus } from '../sim/mobilize'
-import { bestCombatEmergencyPotion, unclaimedPveLootCount } from '../sim/combatAid'
+import {
+  bestCombatEmergencyPotion,
+  combatWarcryCooldownS,
+  isCombatWarcryActive,
+  unclaimedPveLootCount,
+} from '../sim/combatAid'
 import { MARKET_GOLD_SUPPLIES } from '../sim/travelingMerchant'
 import { encounterMobilization } from '../sim/mobilizeQuery'
 import { combatPhaseOf, encounterMarchCaption, formatRemainClock } from '../sim/march'
@@ -423,6 +428,20 @@ function spriteKind(kind: EncounterKind) {
   return kind
 }
 
+function enemySpriteClass(enc: EnemyEncounter) {
+  if (isDungeonEncounter(enc) || enc.enemyRank === 'boss') return 'enemy-boss'
+  if (enc.enemyRank === 'elite') return 'enemy-elite'
+  return ''
+}
+
+function warcryState(enc: EnemyEncounter): { active: boolean; cd: number; label: string } {
+  const active = isCombatWarcryActive(enc.combat, actNow.value)
+  const cd = combatWarcryCooldownS(enc.combat, actNow.value)
+  if (active) return { active: true, cd, label: '战吼中！' }
+  if (cd > 0) return { active: false, cd, label: `战吼 ${cd}s` }
+  return { active: false, cd: 0, label: '酋长战吼' }
+}
+
 function cardClass(enc: Encounter) {
   return {
     [`q-${enc.quality}`]: true,
@@ -620,7 +639,7 @@ function timedLine(enc: Encounter) {
             <i
               v-if="!isBrief"
               class="sprite sprite-encounter"
-              :class="[spriteKind(enc.kind), { stunned: cardClass(enc).stunned }]"
+              :class="[spriteKind(enc.kind), enemySpriteClass(enc), { stunned: cardClass(enc).stunned }]"
               aria-hidden="true"
             />
             <div class="titles">
@@ -736,6 +755,14 @@ function timedLine(enc: Encounter) {
             >{{ BATTLEFIELD_ACTS.claimed.label }}</ActButton>
             <template v-else-if="enemyCardButton(enc) === 'fighting'">
               <FightingMark v-if="liveFight(enc)" />
+              <button
+                v-if="liveFight(enc)"
+                type="button"
+                class="aid-btn warcry-btn"
+                :class="{ active: warcryState(enc).active, ready: !warcryState(enc).active && warcryState(enc).cd === 0 }"
+                :disabled="warcryState(enc).cd > 0"
+                @click="game.triggerWarcry(enc.id)"
+              ><PaintedIcon name="horn" /> {{ warcryState(enc).label }}</button>
               <button
                 v-if="liveFight(enc)"
                 type="button"
@@ -1738,6 +1765,41 @@ ul {
   .shield.broke,
   .stun-veil,
   .sprite.stunned {
+    animation: none;
+  }
+}
+/* 酋长战吼按钮 + 破盾闪震反馈 */
+.aid-btn.warcry-btn.ready {
+  border-color: #9e4208;
+  background: linear-gradient(180deg, #ffcf4d 0%, #e07b18 100%);
+  color: #3a1a04;
+}
+.aid-btn.warcry-btn.active {
+  border-color: #a81e0a;
+  background: linear-gradient(180deg, #ff8a3a 0%, #c82e18 100%);
+  color: #fff8e2;
+  box-shadow: 0 0 8px rgba(255, 118, 36, 0.65);
+}
+.card.stunned {
+  animation: card-break-shake 0.36s ease-out;
+}
+.shield.broke {
+  animation: shield-broke-pulse 0.9s ease-in-out infinite;
+}
+@keyframes card-break-shake {
+  0% { transform: translateX(0); box-shadow: 0 0 0 0 rgba(255, 232, 128, 0.85); }
+  25% { transform: translateX(-3px); box-shadow: 0 0 14px 2px rgba(255, 224, 102, 0.7); }
+  55% { transform: translateX(3px); }
+  80% { transform: translateX(-1.5px); }
+  100% { transform: translateX(0); }
+}
+@keyframes shield-broke-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card.stunned,
+  .shield.broke {
     animation: none;
   }
 }

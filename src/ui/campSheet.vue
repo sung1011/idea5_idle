@@ -1457,4 +1457,18 @@ h2 {
     transition: none;
   }
 }
+
+.worker-tile:has(.worker-new) {
+  animation: fuse-tile-pop 0.55s ease-out;
+}
+@keyframes fuse-tile-pop {
+  0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(255, 212, 74, 0.85); }
+  55% { transform: scale(1.04); box-shadow: 0 0 14px 3px rgba(255, 200, 60, 0.6); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .worker-tile:has(.worker-new) {
+    animation: none;
+  }
+}
 </style>

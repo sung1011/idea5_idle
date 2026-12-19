@@ -701,6 +701,28 @@ function applyBreak(
   emitLog(enc, combat, at, BREAK_TIP, 'ok', onLog)
 }
 
+/** 战中技能（如酋长战吼）削减敌方护盾并按需触发破防晕眩。 */
+export function chipEnemyShield(
+  save: Save,
+  enc: EnemyEncounter,
+  amount: number,
+  now: number,
+  onLog?: CombatLogSink,
+): boolean {
+  const combat = enc.combat
+  if (!combat || combat.outcome || amount <= 0) return false
+  if (isCombatStunned(combat, now)) return false
+  const cur = combat.shield ?? 0
+  if (cur <= 0) return false
+  const next = Math.max(0, cur - amount)
+  if (next === 0) {
+    applyBreak(enc, combat, now, onLog, save)
+    return true
+  }
+  combat.shield = next
+  return false
+}
+
 export type BeginCombatOpts = {
   stats?: CombatStats
   shield?: number
@@ -1382,7 +1404,9 @@ export function stepEnemyCombat(save: Save, enc: EnemyEncounter, now: number, on
       } else {
         strike(save, enc, combat, nextAt, actor, combat.enemy, onLog)
       }
-      actor.nextActAt = nextAt + actIntervalMs(actor.spd)
+      const warcryMul =
+        actor.id !== 'enemy' && typeof combat.warcryUntil === 'number' && combat.warcryUntil > nextAt ? 1.4 : 1
+      actor.nextActAt = nextAt + actIntervalMs(actor.spd * warcryMul)
     }
   }
   closeMarchHome(save, combat, now)

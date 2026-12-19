@@ -1147,6 +1147,11 @@ watch(addToHomeChoiceNow, (choice) => {
   font-weight: 900;
   line-height: 1.25;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.38);
+  animation: loot-badge-hop 1.6s ease-in-out infinite;
+}
+@keyframes loot-badge-hop {
+  0%, 72%, 100% { transform: translateY(0); }
+  84% { transform: translateY(-3px); }
 }
 
 .dock button.on {
@@ -1239,7 +1244,8 @@ watch(addToHomeChoiceNow, (choice) => {
     animation: none;
   }
 
-  .dock button.camp-fab.ready {
+  .dock button.camp-fab.ready,
+  .dock button .loot-badge {
     animation: none;
   }
 }
