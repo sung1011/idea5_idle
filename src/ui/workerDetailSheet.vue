@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PaintedIcon from './paintedIcon.vue'
+import { EMBLEM_DEF, EMBLEM_IDS, emblemStock, workerEmblemSlots, workerEmblemsOf, type EmblemId } from '../sim/emblems'
 import { computed, ref, watch } from 'vue'
 import { isWorkerInCombat, workerLiveStats } from '../sim/combat'
 import { isStationUnlocked, stationLockedTip } from '../sim/stationUnlock'
@@ -33,6 +34,15 @@ const potionLines = computed(() =>
 watch(worker, (row) => {
   if (!row) emit('close')
 })
+
+const emblemDust = computed(() => game.save.emblemDust ?? 0)
+const ownedEmblems = computed(() =>
+  EMBLEM_IDS.map((id) => ({ def: EMBLEM_DEF[id], qty: emblemStock(game.save, id) })).filter((row) => row.qty > 0),
+)
+
+function equippedEmblems(row: Worker): EmblemId[] {
+  return workerEmblemsOf(row)
+}
 
 function talentView(row: Worker) {
   return workerRaceTalentView(row)
@@ -106,6 +116,44 @@ function goWorkshop() {
         <p class="attrs">
           <CombatAttrRow :attrs="worker.combatAttrs" />
         </p>
+        <section class="emblem-box" aria-label="部落徽记">
+          <div class="emblem-head">
+            <b><PaintedIcon name="seal" /> 部落徽记（{{ equippedEmblems(worker).length }}/{{ workerEmblemSlots(worker) }}）</b>
+            <button type="button" class="forge-btn" @click="game.forgeEmblem()">
+              锻造 · 粉{{ emblemDust }}
+            </button>
+          </div>
+          <p v-if="workerEmblemSlots(worker) === 0" class="emblem-hint">苦工升至紫档开启第 1 徽记槽，金档开启第 2 槽</p>
+          <div v-else class="emblem-slots">
+            <button
+              v-for="eid in equippedEmblems(worker)"
+              :key="eid"
+              type="button"
+              class="emb-chip on"
+              @click="game.unequipEmblem(worker.id, eid)"
+            >
+              <PaintedIcon :glyph="EMBLEM_DEF[eid].icon" /> {{ EMBLEM_DEF[eid].label }} ×卸
+            </button>
+            <span
+              v-for="emptyIdx in Math.max(0, workerEmblemSlots(worker) - equippedEmblems(worker).length)"
+              :key="`empty-${emptyIdx}`"
+              class="emb-empty"
+            >空槽位</span>
+          </div>
+          <div v-if="ownedEmblems.length" class="emblem-bag">
+            <button
+              v-for="item in ownedEmblems"
+              :key="item.def.id"
+              type="button"
+              class="emb-chip"
+              :title="item.def.effect"
+              :disabled="workerEmblemSlots(worker) === 0 || equippedEmblems(worker).length >= workerEmblemSlots(worker) || equippedEmblems(worker).includes(item.def.id)"
+              @click="game.equipEmblem(worker.id, item.def.id)"
+            >
+              <PaintedIcon :glyph="item.def.icon" /> {{ item.def.label }} ×{{ item.qty }}
+            </button>
+          </div>
+        </section>
         <div class="sheet-actions">
           <button type="button" class="go" @click="openPick">派驻</button>
         </div>
@@ -305,5 +353,69 @@ header {
   font-size: 12px;
   font-weight: 800;
   color: #7a4a22;
+}
+
+.emblem-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1.5px solid #b5843a;
+  border-radius: 10px;
+  background: rgba(255, 246, 222, 0.72);
+}
+.emblem-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  color: #4a260a;
+}
+.forge-btn {
+  padding: 3px 8px;
+  border: 1.5px solid #6a380c;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffd45a 0%, #de8e1a 100%);
+  color: #3a1c04;
+  font-size: 11px;
+  font-weight: 800;
+}
+.emblem-hint {
+  margin: 0;
+  font-size: 11px;
+  color: #7a5a32;
+}
+.emblem-slots,
+.emblem-bag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.emb-chip {
+  padding: 3px 7px;
+  border: 1.5px solid #8a5a24;
+  border-radius: 999px;
+  background: #fff7e0;
+  color: #4a260a;
+  font-size: 11px;
+  font-weight: 700;
+}
+.emb-chip.on {
+  opacity: 1;
+  filter: none;
+  border-color: #2f8f24;
+  background: #e2f8cf;
+  color: #1a5414;
+}
+.emb-chip:disabled {
+  opacity: 0.5;
+}
+.emb-empty {
+  padding: 3px 7px;
+  border: 1.5px dashed #b58d52;
+  border-radius: 999px;
+  color: #8a6c40;
+  font-size: 11px;
 }
 </style>

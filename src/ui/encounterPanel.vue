@@ -43,6 +43,9 @@ import { timedOrderLine } from '../sim/marketTimed'
 import { isModuleUnlocked, moduleLockedTip, moduleNoticeOn, type ModuleId } from '../sim/moduleUnlock'
 import ModeHelpSheet from './modeHelpSheet.vue'
 import MonsterCodexSheet from './monsterCodexSheet.vue'
+import TrialTowerSheet from './trialTowerSheet.vue'
+import { packableMaterialTotal, SUPPLY_PACK_OFFERS } from '../sim/supplyPack'
+import { canSweepTrialTower } from '../sim/trialTower' 
 import { modeHelpIdForMainline, modeHelpOf } from './modeHelp'
 import {
   DUNGEON_MECHANIC_LABEL,
@@ -136,6 +139,9 @@ function tryOpenGuideRunePick() {
 const currentTab = computed(() => mainlineTab.value)
 const helpOpen = ref(false)
 const codexOpen = ref(false)
+const trialOpen = ref(false)
+const packableTotal = computed(() => packableMaterialTotal(game.save))
+const trialSweepReady = computed(() => canSweepTrialTower(game.save, now.value))
 const help = computed(() => modeHelpOf(modeHelpIdForMainline(currentTab.value)))
 const isDungeonTab = computed(() => currentTab.value === 'dungeon')
 const currentDensity = computed(() => mainlineDensity.value)
@@ -529,6 +535,7 @@ function timedLine(enc: Encounter) {
         class="claim-all-btn"
         @click="game.claimAllPve()"
       >一键领奖 ({{ pveLootCount }})</button>
+      <button type="button" class="codex-btn trial-btn" :class="{ ready: trialSweepReady }" @click="trialOpen = true"><PaintedIcon name="tower" /> 试炼塔</button>
       <button type="button" class="codex-btn" @click="codexOpen = true">图鉴</button>
       <HelpMark @click="helpOpen = true" />
     </header>
@@ -573,6 +580,7 @@ function timedLine(enc: Encounter) {
     </div>
     <ModeHelpSheet v-if="helpOpen" :title="help.title" :rows="help.rows" @close="helpOpen = false" />
     <MonsterCodexSheet v-if="codexOpen" @close="codexOpen = false" />
+    <TrialTowerSheet :open="trialOpen" @close="trialOpen = false" />
     <div class="chapter-head">
       <div class="chapter-line">
         <p class="chapter">{{ chapterTitle }}</p>
@@ -624,6 +632,22 @@ function timedLine(enc: Encounter) {
         @click="game.buyMarketSupply('herbProbe')"
       >
         {{ MARKET_GOLD_SUPPLIES.herbProbe.label }} · <PaintedIcon name="coin" />{{ MARKET_GOLD_SUPPLIES.herbProbe.priceGold }}
+      </button>
+    </div>
+    <div v-if="currentTab === 'market'" class="gold-stall pack-stall" aria-label="集市军需打包台">
+      <span class="stall-title">
+        <PaintedIcon name="crate" /> 军需打包 · 余料 {{ packableTotal }}（粉 {{ game.save.emblemDust ?? 0 }} / 锁 {{ game.save.bloodlineLocks ?? 0 }}）
+      </span>
+      <button
+        v-for="offer in SUPPLY_PACK_OFFERS"
+        :key="offer.id"
+        type="button"
+        class="stall-btn"
+        :title="offer.rewardText"
+        :disabled="packableTotal < offer.needMaterials"
+        @click="game.exchangeSupplyPack(offer.id)"
+      >
+        {{ offer.label }} · 余料×{{ offer.needMaterials }}
       </button>
     </div>
 
@@ -1802,5 +1826,13 @@ ul {
   .shield.broke {
     animation: none;
   }
+}
+
+.codex-btn.trial-btn.ready {
+  border-color: #c46a10;
+  box-shadow: 0 0 0 2px rgba(255, 198, 60, 0.55);
+}
+.gold-stall.pack-stall {
+  margin-top: 6px;
 }
 </style>

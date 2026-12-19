@@ -187,7 +187,7 @@ img {
 .mat-gilded .mat-gem,
 .mat-jade .mat-gem { width: 26%; height: 26%; }
 .mat-stargold .mat-gem,
-.mat-prism .mat-gem { width: 30%; height: 30%; }
+.mat-prism .mat-gem { width: 20%; height: 20%; top: -4%; }
 .mat-crest {
   position: absolute;
   inset: 0;

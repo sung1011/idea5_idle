@@ -1471,4 +1471,21 @@ h2 {
     animation: none;
   }
 }
+
+.camp-lock-btn {
+  padding: 4px 8px;
+  border: 2px solid #7a4c18;
+  border-radius: 999px;
+  background: #f5e5c2;
+  color: #4a280a;
+  font-size: 11px;
+  font-weight: 800;
+}
+.camp-lock-btn.on {
+  opacity: 1;
+  filter: none;
+  border-color: #2f8f24;
+  background: linear-gradient(180deg, #dff8c8, #a9e67c);
+  color: #164c12;
+}
 </style>

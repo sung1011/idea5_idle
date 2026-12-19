@@ -10,6 +10,9 @@ import {
 import { selectStationFocus } from '../sim/stationFocus'
 import { claimDailyCommission, refreshDailyCommissions } from '../sim/dailyCommissions'
 import { claimAllPveLoot, triggerCombatWarcry, useCombatEmergencyPotion } from '../sim/combatAid'
+import { equipWorkerEmblem, forgeEmblem, unequipWorkerEmblem, type EmblemId } from '../sim/emblems'
+import { exchangeSupplyPack, type SupplyPackOfferId } from '../sim/supplyPack'
+import { challengeTrialFloor, sweepTrialTower } from '../sim/trialTower' 
 import { claimBeastDailyMilestone, claimHerbDailyMilestone } from '../sim/pvpDailyMilestones'
 import {
   cancelMobilizeOrder,
@@ -604,6 +607,46 @@ export const useGameStore = defineStore('game', () => {
     },
     triggerWarcry: (encounterId: string) => {
       const res = apply((s) => triggerCombatWarcry(s, encounterId, Date.now()))
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
+    forgeEmblem: () => {
+      const res = apply(forgeEmblem)
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
+    equipEmblem: (workerId: string, emblemId: EmblemId) => {
+      const res = apply((s) => equipWorkerEmblem(s, workerId, emblemId))
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
+    unequipEmblem: (workerId: string, emblemId: EmblemId) => {
+      const res = apply((s) => unequipWorkerEmblem(s, workerId, emblemId))
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
+    exchangeSupplyPack: (offerId: SupplyPackOfferId) => {
+      const res = apply((s) => exchangeSupplyPack(s, offerId))
+      if (res.ok && res.message) pushFloatTip(res.message, 'ok')
+      return res
+    },
+    toggleFuseBloodlineLock: () =>
+      apply((s) => {
+        s.fuseLockBloodline = !s.fuseLockBloodline
+        return { ok: true }
+      }),
+    challengeTrialTower: (workerIds: readonly string[]) => {
+      let won = false
+      const res = apply((s) => {
+        const out = challengeTrialFloor(s, workerIds, Date.now())
+        won = !!out.won
+        return out
+      })
+      if (res.ok && res.message) pushFloatTip(res.message, won ? 'ok' : 'err')
+      return res
+    },
+    sweepTrialTower: () => {
+      const res = apply((s) => sweepTrialTower(s, Date.now()))
       if (res.ok && res.message) pushFloatTip(res.message, 'ok')
       return res
     },

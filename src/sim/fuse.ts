@@ -1,3 +1,4 @@
+import { addEmblem, workerEmblemsOf } from './emblems'
 import { restingWorkers } from './assign'
 import { isWorkerInBeastPvp } from './beastPvpQuery'
 import { isWorkerInHerbPvp } from './herbPvpQuery'
@@ -118,6 +119,8 @@ export function rollFuseWorkerRace(
 
 function stripSlots(save: Save, worker: Worker): void {
   if (worker.foodSlot) unloadFood(save, worker.id)
+  for (const emb of workerEmblemsOf(worker)) addEmblem(save, emb, 1)
+  worker.emblems = []
 }
 
 function fusePairAt(save: Save, a: Worker, b: Worker): ActionResult {
@@ -127,7 +130,13 @@ function fusePairAt(save: Save, a: Worker, b: Worker): ActionResult {
   stripSlots(save, b)
   const rolled = rolledFuseTier(save, a.qualityTier)
   const nextTier = rolled.tier
-  const race = rollFuseWorkerRace(save, a.race, b.race)
+  let race: WorkerRaceId
+  if (save.fuseLockBloodline && (save.bloodlineLocks ?? 0) >= 1 && a.race && isWorkerRaceId(a.race) && isWorkerRaceUnlocked(save, a.race)) {
+    save.bloodlineLocks = (save.bloodlineLocks ?? 0) - 1
+    race = a.race
+  } else {
+    race = rollFuseWorkerRace(save, a.race, b.race)
+  }
   const givenName = rollWorkerName(save, race)
   const pinned = starterGuideFuseAttr(save)
   const keptAttrs = pinned ? [pinned] : a.combatAttrs

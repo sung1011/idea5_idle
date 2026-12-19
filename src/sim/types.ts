@@ -277,6 +277,8 @@ export type CombatFighter = CombatStats & {
   reinforced?: boolean
   /** 增援后尚未打出第一击。 */
   reinforceHitPending?: boolean
+  /** 先手探弱徽记是否已触发过首击。 */
+  scoutedOnce?: boolean
 }
 
 export type CombatLogEntry = {
@@ -402,6 +404,8 @@ export type Worker = {
   foodBuff?: { itemId: RestFoodId; expiresAt: number } | null
   /** 熟食：下一次派工耗时 −10%，走完一轮清掉。旧档缺字段视为没有。 */
   foodCycleCut?: boolean
+  /** 苦工常驻部落徽记槽（紫档开1槽，金档开2槽）。 */
+  emblems?: import('./emblems').EmblemId[]
   /** 烤肉：下一次成功产出 +1，成功出货后清掉。旧档缺字段视为没有。 */
   foodExtraOutput?: boolean
   /**
@@ -1022,6 +1026,15 @@ export type Save = {
   mobilizations?: MobilizationOrder[]
   /** 部落日常委托板：3 槽位可无限循环交付短线目标，独立种子不干扰主随机流。 */
   dailyCommissions?: DailyCommissionState
+  /** 苦工常驻部落徽记背包与重铸粉。 */
+  emblemInventory?: Partial<Record<import('./emblems').EmblemId, number>>
+  emblemDust?: number
+  /** 血统锁定符（合成时 100% 锁定主苦工种族）。 */
+  bloodlineLocks?: number
+  /** 营地合成是否自动消耗血统锁定符。 */
+  fuseLockBloodline?: boolean
+  /** 每周词缀部落试炼塔进度。 */
+  trialTower?: import('./trialTower').TrialTowerState
 }
 
 export type DailyCommissionKind =

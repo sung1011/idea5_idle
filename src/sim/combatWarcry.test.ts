@@ -17,7 +17,8 @@ describe('酋长战吼（战中微操）', () => {
     const w = spawnWorkerWith(save, 3)
     const enc = save.encounters.find((e): e is EnemyEncounter => e.kind === 'enemy')!
     const t0 = 100_000
-    beginEnemyCombat(enc, [w], t0, 1, { shield: 1 }, save)
+    beginEnemyCombat(enc, [w], t0, 1, undefined, save)
+    enc.combat!.shield = 1
     const fightAt = (enc.combat!.phaseEndsAt ?? t0) + 100
     stepEnemyCombat(save, enc, fightAt)
 

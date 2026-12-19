@@ -1,3 +1,4 @@
+import { emblemAttackMul, emblemSpeedMul, emblemTakenMul, workerHasEmblem } from './emblems'
 import { isWorkerInBeastPvp } from './beastPvpQuery'
 import { noteRuneFight } from './mainlineStats'
 import { isWorkerInHerbPvp } from './herbPvpQuery'
@@ -1131,13 +1132,25 @@ function strike(
     if (result.newlyRevealed.length) {
       emitLog(enc, combat, at, `揭示弱点：${formatWeaknessLabels(result.newlyRevealed)}`, 'ok', onLog)
     }
+    if (workerHasEmblem(attackerWorker, 'keenScout') && !attacker.scoutedOnce) {
+      attacker.scoutedOnce = true
+      const hidden = (enc.weaknesses ?? []).find((id) => !(enc.revealedWeaknesses ?? []).includes(id))
+      if (hidden) {
+        enc.revealedWeaknesses = [...(enc.revealedWeaknesses ?? []), hidden]
+        emitLog(enc, combat, at, `${attacker.label}【先手探弱】揭示弱点：${formatWeaknessLabels([hidden])}`, 'ok', onLog)
+      }
+    }
     const hits = result.hits.length
+    let justBroke = false
     if (hits > 0 && !isCombatStunned(combat, at) && (combat.shield ?? 0) > 0) {
       combat.shield = Math.max(
         0,
         (combat.shield ?? 0) - hits - runeBreakBonus(fighterRuneId(attacker), attackerWorker),
       )
-      if (combat.shield <= 0) applyBreak(enc, combat, at, onLog, save)
+      if (combat.shield <= 0) {
+        applyBreak(enc, combat, at, onLog, save)
+        justBroke = true
+      }
     }
     const stunned = isCombatStunned(combat, at)
     const vuln = stunned ? BREAK_VULN_MUL : 1
@@ -1158,9 +1171,20 @@ function strike(
       vuln *
       echo *
       runeDealMul(fighterRuneId(attacker), attackerWorker) *
+      emblemAttackMul(attackerWorker) *
       firstHitMul
     const damage = scaledAttackDamage(attacker.atk, mul)
     target.hp = Math.max(0, target.hp - damage)
+    if (justBroke && workerHasEmblem(attackerWorker, 'breakPursuit') && target.hp > 0) {
+      const pursuit = Math.max(1, Math.round(attacker.atk * 0.85))
+      target.hp = Math.max(0, target.hp - pursuit)
+      emitLog(enc, combat, at, `${attacker.label}【破盾追击】追加 ${pursuit} 伤害！`, 'ok', onLog)
+    }
+    if (stunned && workerHasEmblem(attackerWorker, 'bloodLeech') && attacker.hp < attacker.hpMax) {
+      const heal = Math.max(1, Math.round(damage * 0.3))
+      attacker.hp = Math.min(attacker.hpMax, attacker.hp + heal)
+      writeBackFighterHp(save, attacker)
+    }
     if (isDungeonEncounter(enc) && dungeonPhaseLocked(enc) && target.id === 'enemy' && target.hp <= 0) {
       target.hp = 1
     }
@@ -1177,6 +1201,7 @@ function strike(
     Math.round(
       (attacker.atk + dungeonJaggedBonus(save, enc)) *
         runeTakenMul(fighterRuneId(target), save.workers.find((row) => row.id === target.id)) *
+        emblemTakenMul(save.workers.find((row) => row.id === target.id)) *
         woundedMul,
     ),
   )
@@ -1406,7 +1431,11 @@ export function stepEnemyCombat(save: Save, enc: EnemyEncounter, now: number, on
       }
       const warcryMul =
         actor.id !== 'enemy' && typeof combat.warcryUntil === 'number' && combat.warcryUntil > nextAt ? 1.4 : 1
-      actor.nextActAt = nextAt + actIntervalMs(actor.spd * warcryMul)
+      const embSpd =
+        actor.id !== 'enemy'
+          ? emblemSpeedMul(save.workers.find((row) => row.id === actor.id), actor.hp, actor.hpMax)
+          : 1
+      actor.nextActAt = nextAt + actIntervalMs(actor.spd * warcryMul * embSpd)
     }
   }
   closeMarchHome(save, combat, now)
