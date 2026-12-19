@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PaintedIcon from './paintedIcon.vue'
+import { splitRewardTokens } from './paintedIcons'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { workerMatchesWeakness } from '../sim/combatAttrs'
 import { COMBAT_ATTR_LABEL } from '../sim/combatAttrs'
@@ -237,7 +238,7 @@ onUnmounted(() => {
           @click="game.claimBeastMilestone(m.tier)"
         >
           <b><PaintedIcon :name="m.claimed ? 'check' : 'gift'" /> {{ m.title }}</b>
-          <small>{{ m.rewardLabel }}</small>
+          <small><template v-for="(tk, ti) in splitRewardTokens(m.rewardLabel)" :key="ti"><PaintedIcon v-if="tk.kind === 'icon'" :name="tk.name" /><template v-else>{{ tk.text }}</template></template></small>
           <em>{{ m.claimed ? '已领' : m.claimable ? '点击开箱' : `${Math.min(m.current, m.need)}/${m.need}` }}</em>
         </button>
       </div>

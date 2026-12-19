@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PaintedIcon from './paintedIcon.vue'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { isAssistWorker } from '../sim/combatAssist'
 import { isWorkerReadyToDeploy, workerMobilizeStatus } from '../sim/mobilize'
@@ -261,7 +262,7 @@ function closeAll() {
               <i v-else-if="w.isNew" class="pick-new">NEW</i>
               <CombatAttrRow class="pick-attrs" :attrs="w.combatAttrs" blank-empty />
               <b class="pick-worker-name" :style="workerQualityNameStyle(w)">{{ pickWorkerName(w) }}</b>
-              <i v-if="talentIcon(w)" class="pick-talent" aria-hidden="true">{{ talentIcon(w) }}</i>
+              <i v-if="talentIcon(w)" class="pick-talent" aria-hidden="true"><PaintedIcon :glyph="talentIcon(w)" /></i>
               <span class="pick-meta">· Lv{{ w.level }}</span>
               <i class="pick-status" :class="workerStatus(w).tone">{{ workerStatus(w).label }}</i>
             </span>

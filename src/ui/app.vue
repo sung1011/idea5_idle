@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PaintedIcon from './paintedIcon.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { campDockCount, campDockTone } from '../sim/campDock'
 import { unclaimedPveLootCount } from '../sim/combatAid'
@@ -477,7 +478,7 @@ watch(addToHomeChoiceNow, (choice) => {
       @confirm="confirmProfile"
     />
     <FloatTips />
-    <div v-if="fingerOn" class="guide-finger" :style="{ left: fingerLeft, top: fingerTop }" aria-hidden="true">👆</div>
+    <div v-if="fingerOn" class="guide-finger" :style="{ left: fingerLeft, top: fingerTop }" aria-hidden="true"><PaintedIcon name="pointer" /></div>
   </div>
 </template>
 
@@ -1257,6 +1258,13 @@ watch(addToHomeChoiceNow, (choice) => {
 .dock .ui-ico.ico-workers { color: #ffd45a; }
 .dock button.on .ui-ico { color: #fff4c8; }
 .dock button .ui-ico { width: 24px; height: 24px; }
+.dock button:not(.on):not(.camp-fab):not(.locked) {
+  background: linear-gradient(180deg, #f3e4c2 0%, #dfc798 100%);
+  box-shadow:
+    0 3px 0 var(--stroke-deep),
+    inset 0 1.5px 0 rgba(255, 250, 232, 0.78),
+    inset 0 -2px 3px rgba(96, 56, 18, 0.18);
+}
 .dock button.camp-fab {
   border-color: #3a2208;
   background:

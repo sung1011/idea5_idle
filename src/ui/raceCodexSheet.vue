@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PaintedIcon from './paintedIcon.vue'
 import { computed, onMounted, onUnmounted } from 'vue'
 import {
   equippedRaceTitle,
@@ -24,10 +25,14 @@ function claim(id: RaceProgressId) {
   if (result.ok && result.message) pushFloatTip(result.message, 'ok')
 }
 
+function talentGlyph(id: WorkerRaceId): string {
+  return raceTalentOf(id)?.icon ?? ''
+}
+
 function talentLine(id: WorkerRaceId): string {
   const def = raceTalentOf(id)
   if (!def) return ''
-  return `${def.icon} ${raceTalentCopy(def, bestOwnedQuality(game.save, id))}`
+  return raceTalentCopy(def, bestOwnedQuality(game.save, id))
 }
 
 function onKey(ev: KeyboardEvent) {
@@ -72,7 +77,7 @@ onUnmounted(() => {
         <li v-for="row in rows" :key="row.id" :class="{ locked: !row.unlocked }">
           <WorkerAvatar :race="row.id" size="md" :quality="row.unlocked ? 6 : 1" />
           <b>{{ row.label }}</b>
-          <small v-if="talentLine(row.id)" class="talent">{{ talentLine(row.id) }}</small>
+          <small v-if="talentLine(row.id)" class="talent"><PaintedIcon :glyph="talentGlyph(row.id)" /> {{ talentLine(row.id) }}</small>
           <small v-if="row.unlocked">已解锁</small>
           <small v-else>{{ row.hint }}</small>
         </li>

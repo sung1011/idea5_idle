@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PaintedIcon from './paintedIcon.vue'
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { bankQty } from '../sim/bank'
 import { campDockCount } from '../sim/campDock'
@@ -618,7 +619,7 @@ onUnmounted(() => {
               <em v-if="workerEatFlashText(row.id)" class="eat-float">{{ workerEatFlashText(row.id) }}</em>
               <b class="name" :style="workerQualityNameStyle(row.worker)">
                 {{ workerShortName(row.worker) }}
-                <i v-if="raceTalentOf(row.worker.race)" class="talent-mark">{{ raceTalentOf(row.worker.race)?.icon }}</i>
+                <i v-if="raceTalentOf(row.worker.race)" class="talent-mark"><PaintedIcon :glyph="raceTalentOf(row.worker.race)?.icon" /></i>
               </b>
               <span class="hp-track" aria-hidden="true">
                 <i class="hp" :style="hpFillStyle(row.worker)" />
@@ -1069,7 +1070,7 @@ h2 {
   background: radial-gradient(circle at 35% 30%, #fff8e2, #ecd7a4);
   box-shadow: 0 1px 0 rgba(58, 34, 8, 0.5);
   font-style: normal;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1;
   vertical-align: middle;
 }

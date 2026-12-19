@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PaintedIcon from './paintedIcon.vue'
 import { computed, ref, watch } from 'vue'
 import { isWorkerInCombat, workerLiveStats } from '../sim/combat'
 import { isStationUnlocked, stationLockedTip } from '../sim/stationUnlock'
@@ -98,7 +99,7 @@ function goWorkshop() {
           <button type="button" class="close" @click="close">关闭</button>
         </header>
         <p class="meta">{{ meta(worker) }}</p>
-        <p v-if="talentView(worker)" class="talent">{{ talentView(worker)!.icon }} {{ talentView(worker)!.text }}</p>
+        <p v-if="talentView(worker)" class="talent"><PaintedIcon :glyph="talentView(worker)!.icon" /> {{ talentView(worker)!.text }}</p>
         <HpBar class="hp-slot" :hp="worker.hp" :hp-max="worker.hpMax" />
         <p class="hint">{{ combatTail(worker) }}<template v-if="isWorkerInCombat(game.save, worker.id)"> · 战斗中</template></p>
         <p v-for="line in potionLines" :key="line" class="potion-left">{{ line }}</p>

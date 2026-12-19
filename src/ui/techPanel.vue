@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PaintedIcon from './paintedIcon.vue'
 import { computed, ref } from 'vue'
 import {
   TECH_TAB_IDS,
@@ -128,10 +129,10 @@ function closeSheet() {
             :title="node.name"
             @click="onNode(node)"
           >
-            <span class="ico" aria-hidden="true">{{ node.icon }}</span>
+            <span class="ico" aria-hidden="true"><PaintedIcon :glyph="node.icon" /></span>
             <strong>{{ node.name }}</strong>
             <i class="prog">{{ progress(node.id) }}</i>
-            <i v-if="maxed(node.id)" class="mark" aria-hidden="true">✓</i>
+            <i v-if="maxed(node.id)" class="mark" aria-hidden="true"><PaintedIcon name="check" /></i>
           </button>
         </div>
       </li>
@@ -141,7 +142,7 @@ function closeSheet() {
       <div v-if="selectedLive" class="modal" role="dialog" aria-modal="true" :aria-label="selectedLive.node.name" @click.self="closeSheet">
         <div class="sheet">
           <header>
-            <p class="sheet-ico" aria-hidden="true">{{ selectedLive.node.icon }}</p>
+            <p class="sheet-ico" aria-hidden="true"><PaintedIcon :glyph="selectedLive.node.icon" /></p>
             <h2 class="title">{{ selectedLive.node.name }}</h2>
             <button type="button" class="close" @click="closeSheet">关闭</button>
           </header>

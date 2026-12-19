@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PaintedIcon from './paintedIcon.vue'
+import { AUTO_BADGE } from '../sim/workshopDispatch'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { combatZoneRows, formatRemainClock, type CombatZoneRow } from '../sim/march'
 import { raceTalentMark, raceTalentOf } from '../sim/raceTalent'
@@ -574,7 +576,7 @@ onUnmounted(() => {
               :aria-label="stationRoundBadgeAria(game.save, board.stationId)"
               @pointerdown.stop
               @click.stop="onRoundBadge($event, board.stationId)"
-            >{{ stationRoundBadge(game.save, board.stationId) }}</button>
+            ><PaintedIcon v-if="stationRoundBadge(game.save, board.stationId) === AUTO_BADGE" name="infinity" /><template v-else>{{ stationRoundBadge(game.save, board.stationId) }}</template></button>
             <i v-if="stationNotice(board.stationId)" class="notice" aria-hidden="true" />
             <StationTips :station-id="board.stationId" />
             <div class="station-rail">
@@ -646,7 +648,7 @@ onUnmounted(() => {
                         <i class="qdot" :style="workerQualityDotStyle(w.qualityTier)" />
                         <em :style="workerQualityNameStyle(w)">{{ workerShortName(w) }}</em>
                         <i v-if="raceShortLabel(w)" class="race-tag">{{ raceShortLabel(w) }}</i>
-                        <i v-if="talentIcon(w)" class="talent-mark">{{ talentIcon(w) }}</i>
+                        <i v-if="talentIcon(w)" class="talent-mark"><PaintedIcon :glyph="talentIcon(w)" /></i>
                       </b>
                       <small>Lv{{ w.level }}</small>
                     </span>
@@ -1185,8 +1187,8 @@ onUnmounted(() => {
 }
 
 .station.locked {
-  filter: grayscale(0.85);
-  opacity: 0.52;
+  filter: saturate(0.42) brightness(0.9);
+  opacity: 0.72;
 }
 
 .station .notice {
@@ -2210,9 +2212,15 @@ onUnmounted(() => {
 
 
 /* 垂挂旗帜：燕尾下摆 + 黄铜上沿 + 布纹，颜色沿用各工位主色。 */
+/* 旗帜顶部金属挂杆与铆钉装饰 + 燕尾暗边。 */
 .roster-v2:not(.sheet-ops) .station-name {
+  position: relative;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%);
-  border-top: 3px solid #d9a93e;
+  border-top: 4px solid #e0b144;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 245, 198, 0.55),
+    inset 0 -8px 10px rgba(18, 8, 2, 0.34),
+    inset -1px 0 0 rgba(255, 226, 166, 0.28);
   background-image:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 2px, rgba(0, 0, 0, 0.06) 2px 4px),
     linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.18));
