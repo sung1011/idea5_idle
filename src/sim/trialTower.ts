@@ -175,7 +175,7 @@ export function trialFloorPreview(floor: number, now = Date.now()): TrialFloorPr
   const [a1, a2] = currentTrialAffixes(now)
   const w1 = FLOOR_WEAK_POOL[(f * 3) % FLOOR_WEAK_POOL.length]
   const w2 = FLOOR_WEAK_POOL[(f * 3 + 4) % FLOOR_WEAK_POOL.length]
-  const basePower = Math.round(75 * Math.pow(1.16, f - 1) * a1.enemyHpMul * a2.enemyHpMul * a2.enemyAtkMul)
+  const basePower = Math.round(210 * Math.pow(1.18, f - 1) * a1.enemyHpMul * a2.enemyHpMul * a2.enemyAtkMul)
   const isMilestone = f % 5 === 0
   const diamonds = isMilestone ? 18 + f * 2 : 5 + Math.floor(f / 2)
   const dust = isMilestone ? 3 : 1
@@ -196,7 +196,8 @@ export function trialFloorPreview(floor: number, now = Date.now()): TrialFloorPr
 
 export function trialWorkerPower(w: Worker, save?: Save): number {
   const st = workerLiveStats(w, save)
-  return Math.round(st.hp * 0.45 + st.atk * 5 + st.spd * 20)
+  // spd 为出手间隔（秒），越小攻速越快，按每秒输出 (atk / spd) 折算战力
+  return Math.round(st.hp * 0.45 + (st.atk / Math.max(0.5, st.spd)) * 30)
 }
 
 export function evaluateTrialTeamScore(

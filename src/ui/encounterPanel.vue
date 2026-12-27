@@ -44,7 +44,7 @@ import { isModuleUnlocked, moduleLockedTip, moduleNoticeOn, type ModuleId } from
 import ModeHelpSheet from './modeHelpSheet.vue'
 import MonsterCodexSheet from './monsterCodexSheet.vue'
 import TrialTowerSheet from './trialTowerSheet.vue'
-import { packableMaterialTotal, SUPPLY_PACK_OFFERS } from '../sim/supplyPack'
+import { packableMaterialTotal, packableSurplusPotionTotal, SUPPLY_PACK_OFFERS } from '../sim/supplyPack'
 import { canSweepTrialTower } from '../sim/trialTower' 
 import { modeHelpIdForMainline, modeHelpOf } from './modeHelp'
 import {
@@ -141,6 +141,7 @@ const helpOpen = ref(false)
 const codexOpen = ref(false)
 const trialOpen = ref(false)
 const packableTotal = computed(() => packableMaterialTotal(game.save))
+const packablePotions = computed(() => packableSurplusPotionTotal(game.save))
 const trialSweepReady = computed(() => canSweepTrialTower(game.save, now.value))
 const help = computed(() => modeHelpOf(modeHelpIdForMainline(currentTab.value)))
 const isDungeonTab = computed(() => currentTab.value === 'dungeon')
@@ -636,7 +637,7 @@ function timedLine(enc: Encounter) {
     </div>
     <div v-if="currentTab === 'market'" class="gold-stall pack-stall" aria-label="集市军需打包台">
       <span class="stall-title">
-        <PaintedIcon name="crate" /> 军需打包 · 余料 {{ packableTotal }}（粉 {{ game.save.emblemDust ?? 0 }} / 锁 {{ game.save.bloodlineLocks ?? 0 }}）
+        <PaintedIcon name="crate" /> 军需打包 · 余料 {{ packableTotal }} / 余药 {{ packablePotions }}（粉 {{ game.save.emblemDust ?? 0 }} / 锁 {{ game.save.bloodlineLocks ?? 0 }}）
       </span>
       <button
         v-for="offer in SUPPLY_PACK_OFFERS"
@@ -644,10 +645,10 @@ function timedLine(enc: Encounter) {
         type="button"
         class="stall-btn"
         :title="offer.rewardText"
-        :disabled="packableTotal < offer.needMaterials"
+        :disabled="(offer.usesSurplusPotions ? packablePotions : packableTotal) < offer.needMaterials"
         @click="game.exchangeSupplyPack(offer.id)"
       >
-        {{ offer.label }} · 余料×{{ offer.needMaterials }}
+        {{ offer.label }} · {{ offer.usesSurplusPotions ? '余药' : '余料' }}×{{ offer.needMaterials }}
       </button>
     </div>
 

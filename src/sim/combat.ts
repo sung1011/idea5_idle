@@ -1435,7 +1435,12 @@ export function stepEnemyCombat(save: Save, enc: EnemyEncounter, now: number, on
         actor.id !== 'enemy'
           ? emblemSpeedMul(save.workers.find((row) => row.id === actor.id), actor.hp, actor.hpMax)
           : 1
-      actor.nextActAt = nextAt + actIntervalMs(actor.spd * warcryMul * embSpd)
+      const totalSpeedMul = warcryMul * embSpd
+      actor.nextActAt =
+        nextAt +
+        (totalSpeedMul > 1
+          ? Math.max(500, Math.round(actIntervalMs(actor.spd) / totalSpeedMul))
+          : actIntervalMs(actor.spd))
     }
   }
   closeMarchHome(save, combat, now)
