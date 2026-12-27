@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import PaintedIcon from './paintedIcon.vue'
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { campDockCount, campDockTone } from '../sim/campDock'
 import { unclaimedPveLootCount } from '../sim/combatAid'
 import { hasClaimablePvpMilestone } from '../sim/pvpDailyMilestones'
@@ -14,7 +14,6 @@ import { appTabLockedTip, isAppTabUnlocked, isModuleUnlocked, moduleNoticeOn } f
 import { mainlineStepOf } from '../sim/mainlineQuest'
 import { APP_TABS, appTab, selectAppTab } from './appNav'
 import { bgTheme } from './bgTheme'
-import CampSheet from './campSheet.vue'
 import { campSheetOpen, toggleCampSheet } from './campDockNav'
 import { guideExploreCue } from './guideExploreCue'
 import { guideCampOpenRequest, guideCampSheetOpen, takeGuideCampOpenRequest } from './guideQuestNav'
@@ -26,11 +25,6 @@ import { dismissUpdateBubble, refreshToNewVersion, startAppUpdateSchedule, updat
 import AddToHomeBubble from './addToHomeBubble.vue'
 import AppUpdateBubble from './appUpdateBubble.vue'
 import { useGameStore } from './gameStore'
-import EncounterPanel from './encounterPanel.vue'
-import PvpPanel from './pvpPanel.vue'
-import MessagePanel from './messagePanel.vue'
-import SettingsPanel from './settingsPanel.vue'
-import TechPanel from './techPanel.vue'
 import WorkersPanelV2 from './workersPanelV2.vue'
 import WorkshopActivityBar from './workshopActivityBar.vue'
 import FloatTips from './floatTips.vue'
@@ -44,13 +38,20 @@ import {
   listHudChips,
   type HudChipId,
 } from './hudResource'
-import HudResourceSheet from './hudResourceSheet.vue'
-import KnightLevelSheet from './knightLevelSheet.vue'
 import { knightXpPop, knightXpPopToken } from './knightXpToast'
 import PlayerAvatar from './playerAvatar.vue'
-import PlayerProfileSheet from './playerProfileSheet.vue'
 import UiIcon from './uiIcon.vue'
 import { pushFloatTip } from './floatTips'
+
+const CampSheet = defineAsyncComponent(() => import('./campSheet.vue'))
+const EncounterPanel = defineAsyncComponent(() => import('./encounterPanel.vue'))
+const PvpPanel = defineAsyncComponent(() => import('./pvpPanel.vue'))
+const TechPanel = defineAsyncComponent(() => import('./techPanel.vue'))
+const MessagePanel = defineAsyncComponent(() => import('./messagePanel.vue'))
+const SettingsPanel = defineAsyncComponent(() => import('./settingsPanel.vue'))
+const HudResourceSheet = defineAsyncComponent(() => import('./hudResourceSheet.vue'))
+const KnightLevelSheet = defineAsyncComponent(() => import('./knightLevelSheet.vue'))
+const PlayerProfileSheet = defineAsyncComponent(() => import('./playerProfileSheet.vue'))
 
 const game = useGameStore()
 let stopAppUpdate: (() => void) | null = null

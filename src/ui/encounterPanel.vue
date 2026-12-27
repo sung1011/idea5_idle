@@ -42,8 +42,9 @@ import {
 import { timedOrderLine } from '../sim/marketTimed'
 import { isModuleUnlocked, moduleLockedTip, moduleNoticeOn, type ModuleId } from '../sim/moduleUnlock'
 import ModeHelpSheet from './modeHelpSheet.vue'
-import MonsterCodexSheet from './monsterCodexSheet.vue'
-import TrialTowerSheet from './trialTowerSheet.vue'
+import { defineAsyncComponent } from 'vue'
+const MonsterCodexSheet = defineAsyncComponent(() => import('./monsterCodexSheet.vue'))
+const TrialTowerSheet = defineAsyncComponent(() => import('./trialTowerSheet.vue'))
 import { packableMaterialTotal, packableSurplusPotionTotal, SUPPLY_PACK_OFFERS } from '../sim/supplyPack'
 import { canSweepTrialTower } from '../sim/trialTower' 
 import { modeHelpIdForMainline, modeHelpOf } from './modeHelp'

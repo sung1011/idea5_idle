@@ -117,6 +117,35 @@ export default defineConfig({
     }),
   ],
   base,
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/vue') || id.includes('node_modules/@vue') || id.includes('node_modules/pinia')) {
+            return 'vendor-vue'
+          }
+          if (
+            id.includes('/src/sim/treasureMine') ||
+            id.includes('/src/sim/herbPvp') ||
+            id.includes('/src/sim/beastPvp') ||
+            id.includes('/src/sim/pvpDailyMilestones') ||
+            id.includes('/src/sim/pvpRankDiamonds')
+          ) {
+            return 'sim-pvp'
+          }
+          if (
+            id.includes('/src/sim/encounters') ||
+            id.includes('/src/sim/dungeon') ||
+            id.includes('/src/sim/trialTower') ||
+            id.includes('/src/sim/combat')
+          ) {
+            return 'sim-pve'
+          }
+          return undefined
+        },
+      },
+    },
+  },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],

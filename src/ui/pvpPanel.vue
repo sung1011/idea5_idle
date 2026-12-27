@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { isGuideQuestFlash } from '../sim/guideQuest'
 import { isModuleUnlocked, moduleLockedTip, moduleNoticeOn } from '../sim/moduleUnlock'
 import { pushFloatTip } from './floatTips'
@@ -9,9 +9,10 @@ import HelpMark from './helpMark.vue'
 import ModeHelpSheet from './modeHelpSheet.vue'
 import { modeHelpOf, type ModeHelpId } from './modeHelp'
 import { bootPvpView, PVP_VIEW_LABELS, PVP_VIEWS, pvpView, selectPvpView } from './pvpTabs'
-import BeastPvpPanel from './beastPvpPanel.vue'
-import HerbPvpPanel from './herbPvpPanel.vue'
-import TreasureMinePanel from './treasureMinePanel.vue'
+
+const BeastPvpPanel = defineAsyncComponent(() => import('./beastPvpPanel.vue'))
+const HerbPvpPanel = defineAsyncComponent(() => import('./herbPvpPanel.vue'))
+const TreasureMinePanel = defineAsyncComponent(() => import('./treasureMinePanel.vue'))
 
 bootPvpView()
 const game = useGameStore()
