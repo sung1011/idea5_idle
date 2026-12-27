@@ -2,6 +2,7 @@ import { addToBank, bankQty, takeFromBank } from './bank'
 import { mainNeedItemPool } from './encounters'
 import { sendWorkerToRestTail } from './food'
 import { grantHerbProbes } from './herbPvp'
+import { noteExtraMarketDeal } from './mainlineStats'
 import { isModuleUnlocked, moduleLockedTip } from './moduleUnlock'
 import { spawnWorkerWith } from './recruit'
 import { roll01 } from './rng'
@@ -326,5 +327,6 @@ export function buyMarketGoldSupply(save: Save, supplyId: MarketGoldSupplyId): A
   if (save.gold < def.priceGold) return { ok: false, reason: '金币不足' }
   save.gold -= def.priceGold
   const msg = grantGoldGoodPayload(save, supplyId)
+  noteExtraMarketDeal(save)
   return { ok: true, message: msg }
 }

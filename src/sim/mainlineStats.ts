@@ -136,6 +136,12 @@ export function noteMarketDeal(save: Save, enc: Encounter): void {
   if (wantsOre(enc)) stats.marketOre += 1
 }
 
+/** 集市常驻军需直购 / 军需打包成交，同步推进集市交易类委托计数。 */
+export function noteExtraMarketDeal(save: Save): void {
+  const stats = ensureGuideQuestStats(save)
+  stats.marketDeals += 1
+}
+
 export function noteDungeonRun(save: Save, encounterId: string): void {
   const stats = ensureGuideQuestStats(save)
   const day = save.dungeon?.day ?? 0

@@ -1,4 +1,5 @@
 import { grantKnightXp } from './knightLevel'
+import { MAIN_LOOT_CLAIMS_GOAL, normalizeMainChapter } from './mainChapter'
 import { isModuleUnlocked } from './moduleUnlock'
 import { knightLevelOf, unlockedStationIds } from './stationUnlock'
 import { PLAYABLE_STATION_IDS, STATION_DEF } from './tables'
@@ -63,10 +64,11 @@ export function commissionMetricOf(
   if (kind === 'marketDeal') {
     return Math.max(0, Math.floor(save.guideQuestStats?.marketDeals ?? 0))
   }
-  // bountyOrExplore
+  // bountyOrExplore：跨章时 mainLootClaims 会归零，需累加已完成章节战利品数保持单调递增
+  const chapterCleared = Math.max(0, normalizeMainChapter(save.mainChapter) - 1) * MAIN_LOOT_CLAIMS_GOAL
   const loot = Math.max(0, Math.floor(save.mainLootClaims ?? 0))
   const exp = Math.max(0, Math.floor(save.exploreCount ?? 0))
-  return loot + exp
+  return chapterCleared + loot + exp
 }
 
 function buildSlot(

@@ -1,6 +1,7 @@
 import { bankQty, takeFromBank } from './bank'
 import { hydrateEmblems } from './emblems'
 import { grantKnightXp } from './knightLevel'
+import { noteExtraMarketDeal } from './mainlineStats'
 import type { ActionResult, ItemId, Save } from './types'
 
 /** 可批量打包消耗的低阶基础工坊素材（按库存多寡依次扣减）。 */
@@ -76,6 +77,7 @@ export function exchangeSupplyPack(save: Save, offerId: SupplyPackOfferId): Acti
       reason: `基础素材不足（需 ${offer.needMaterials}，当前 ${packableMaterialTotal(save)}）`,
     }
   }
+  noteExtraMarketDeal(save)
 
   if (offerId === 'dustPack') {
     save.emblemDust = (save.emblemDust ?? 0) + 3

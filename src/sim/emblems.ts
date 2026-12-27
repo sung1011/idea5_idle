@@ -207,3 +207,17 @@ export function emblemAttackMul(worker: Worker | null | undefined): number {
 export function emblemTakenMul(worker: Worker | null | undefined): number {
   return workerHasEmblem(worker, 'ironBulwark') ? 0.8 : 1
 }
+
+export const ARTISAN_SOUL_EXTRA_CHANCE = 0.15
+
+/** 工坊周期额外 +1 产出概率（工匠之魂：在岗佩戴者每人 +15%，合并上限 100%）。 */
+export function emblemWorkshopExtraChance(save: Save, stationId: Save['workers'][number]['assignment']): number {
+  if (!stationId) return 0
+  let total = 0
+  for (const worker of save.workers) {
+    if (worker.assignment === stationId && workerHasEmblem(worker, 'artisanSoul')) {
+      total += ARTISAN_SOUL_EXTRA_CHANCE
+    }
+  }
+  return Math.min(1, total)
+}
