@@ -1311,4 +1311,9 @@ function plotAria(plot: HerbPlot, spot: ReturnType<typeof herbPlotSpot>): string
   background: #ebe3d2;
 }
 
+.chest-btn:disabled:not(.done) {
+  opacity: 0.9;
+  color: #4a2a0c;
+}
+
 </style>

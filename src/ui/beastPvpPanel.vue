@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PaintedIcon from './paintedIcon.vue'
+import CombatAttrIcon from './combatAttrIcon.vue'
 import { splitRewardTokens } from './paintedIcons'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { workerMatchesWeakness } from '../sim/combatAttrs'
@@ -151,7 +152,7 @@ onUnmounted(() => {
     <p class="meta">
       <template v-if="hud.killed">已被猎杀 · 日结 {{ formatBeastDuration(hud.dayRemainS) }}</template>
       <template v-else>
-        血量 {{ hud.hpText }} · 弱点 {{ COMBAT_ATTR_LABEL[hud.weakness] }}
+        血量 {{ hud.hpText }} · 弱点 <CombatAttrIcon :attr="hud.weakness" /> {{ COMBAT_ATTR_LABEL[hud.weakness] }}
         <span v-if="hud.nearLine"> · 接近阶段线</span>
       </template>
     </p>
@@ -611,6 +612,20 @@ onUnmounted(() => {
 .chest-btn.done {
   opacity: 0.62;
   background: #ebe3d2;
+}
+
+.chest-btn:disabled:not(.done) {
+  opacity: 0.9;
+  color: #4a2a0c;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: #4a280a;
+  font-weight: 800;
 }
 
 @keyframes flash {

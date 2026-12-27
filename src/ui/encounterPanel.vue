@@ -505,19 +505,20 @@ function combatAidState(enc: EnemyEncounter): {
   used: boolean
   canUse: boolean
   label: string
+  title: string
 } {
   if (enc.combat?.emergencyPotionUsed) {
-    return { used: true, canUse: false, label: '已投药' }
+    return { used: true, canUse: false, label: '已投药', title: '本场战斗已投过急援药剂' }
   }
   const hasWounded = (enc.combat?.workers ?? []).some((w) => w.hp > 0 && w.hp < w.hpMax)
   const pot = aidPotion.value
   if (!pot) {
-    return { used: false, canUse: false, label: '无回血药' }
+    return { used: false, canUse: false, label: '无回血药', title: '背包中没有可用的回血药剂' }
   }
   if (!hasWounded) {
-    return { used: false, canUse: false, label: `急援 · ${pot.label}×${pot.qty}` }
+    return { used: false, canUse: false, label: `急援×${pot.qty}`, title: `急援 · ${pot.label}×${pot.qty}` }
   }
-  return { used: false, canUse: true, label: `投药 · ${pot.label}×${pot.qty}` }
+  return { used: false, canUse: true, label: `投药×${pot.qty}`, title: `投出${pot.label}急援（余 ${pot.qty}）` }
 }
 
 function timedLine(enc: Encounter) {
@@ -535,7 +536,7 @@ function timedLine(enc: Encounter) {
         type="button"
         class="claim-all-btn"
         @click="game.claimAllPve()"
-      >一键领奖 ({{ pveLootCount }})</button>
+      >一键领({{ pveLootCount }})</button>
       <button type="button" class="codex-btn trial-btn" :class="{ ready: trialSweepReady }" @click="trialOpen = true"><PaintedIcon name="tower" /> 试炼塔</button>
       <button type="button" class="codex-btn" @click="codexOpen = true">图鉴</button>
       <HelpMark @click="helpOpen = true" />
@@ -793,6 +794,7 @@ function timedLine(enc: Encounter) {
                 type="button"
                 class="aid-btn"
                 :class="{ ready: combatAidState(enc).canUse, used: combatAidState(enc).used }"
+                :title="combatAidState(enc).title"
                 :disabled="!combatAidState(enc).canUse"
                 @click="game.tossCombatPotion(enc.id)"
               >{{ combatAidState(enc).label }}</button>
@@ -982,8 +984,10 @@ function timedLine(enc: Encounter) {
 }
 
 .claim-all-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
   min-height: 32px;
-  padding: 4px 10px;
+  padding: 4px 8px;
   border-color: #2c7a24;
   background: linear-gradient(180deg, #52c044 0%, #318a26 100%);
   color: #fff;
@@ -993,19 +997,25 @@ function timedLine(enc: Encounter) {
 }
 
 .codex-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
   min-height: 32px;
-  padding: 4px 10px;
+  padding: 4px 8px;
+  font-size: 13px;
 }
 
 .aid-btn {
-  min-height: 32px;
-  padding: 4px 10px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-height: 30px;
+  padding: 4px 7px;
   border: 1.5px solid #c99d62;
   border-radius: 10px;
   background: #f9efd9;
   color: #5b3b18;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
+  line-height: 1.2;
 }
 
 .aid-btn.ready {
