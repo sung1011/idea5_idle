@@ -140,7 +140,12 @@ function onChallenge() {
             </div>
           </div>
 
-          <p v-if="state.lastReport" class="report">{{ state.lastReport }}</p>
+          <p v-if="state.lastReport" class="report">
+            <template v-for="(tk, ti) in splitRewardTokens(state.lastReport)" :key="ti">
+              <PaintedIcon v-if="tk.kind === 'icon'" :name="tk.name" />
+              <template v-else>{{ tk.text }}</template>
+            </template>
+          </p>
 
           <div class="pick-head">
             <span>选择出战苦工（{{ pickedIds.length }}/{{ TRIAL_TOWER_TEAM_MAX }}）</span>
