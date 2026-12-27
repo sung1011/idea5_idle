@@ -633,4 +633,10 @@ onUnmounted(() => {
     filter: brightness(1.35);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
 </style>

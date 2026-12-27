@@ -31,4 +31,14 @@ describe('全站零系统 Emoji 与标题字库校验', () => {
     expect(fontUrl).toContain('titleSubset')
     expect(fontUrl).toMatch(/\.woff2($|\?)/)
   })
+
+  it('所有声明 @keyframes 动画的 .vue 组件均提供 prefers-reduced-motion 兜底', () => {
+    const missing: string[] = []
+    for (const [file, content] of Object.entries(ALL_UI_VUE)) {
+      if (/@keyframes\s+[\w-]+/.test(content) && !content.includes('prefers-reduced-motion')) {
+        missing.push(file)
+      }
+    }
+    expect(missing).toEqual([])
+  })
 })

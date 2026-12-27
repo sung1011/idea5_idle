@@ -438,4 +438,29 @@ describe('save migration', () => {
     expect(hydrateLoadedSave({ ...createSave(), playerAvatarId: 'nope' })?.playerAvatarId).toBe('helm')
     expect(hydrateLoadedSave({ ...createSave(), playerAvatarId: 'crown' })?.playerAvatarId).toBe('crown')
   })
+
+  it('hydrates legacy saves missing emblems, trialTower, bloodlineLocks, and dailyCommissions safely', () => {
+    const legacy = { ...createSave() } as Record<string, unknown>
+    delete legacy.emblemInventory
+    delete legacy.emblemDust
+    delete legacy.bloodlineLocks
+    delete legacy.trialTower
+    delete legacy.dailyCommissions
+    const workers = (legacy.workers as { qualityTier: number; emblems?: unknown }[]) ?? []
+    if (workers[0]) {
+      workers[0].qualityTier = 5
+      workers[0].emblems = ['titanStrike', 'bogusEmblem', 'swiftWind'] // 紫档上限1槽，应裁去非法与溢出项
+    }
+
+    const hydrated = hydrateLoadedSave(legacy as unknown as ReturnType<typeof createSave>)
+    expect(hydrated).toBeTruthy()
+    expect(hydrated?.emblemInventory).toEqual({})
+    expect(hydrated?.emblemDust).toBe(0)
+    expect(hydrated?.bloodlineLocks).toBe(0)
+    expect(hydrated?.trialTower).toEqual({ highestFloor: 0, lastSweepDay: null, lastReport: null })
+    expect(hydrated?.dailyCommissions?.slots).toHaveLength(3)
+    if (hydrated?.workers[0]) {
+      expect(hydrated.workers[0].emblems).toEqual(['titanStrike'])
+    }
+  })
 })

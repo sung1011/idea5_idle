@@ -200,4 +200,10 @@ const help = computed(() => modeHelpOf(helpId()))
   box-shadow: 0 2px 6px rgba(212, 160, 23, 0.32);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .sub button.unlock-pulse {
+    animation: none;
+  }
+}
+
 </style>
