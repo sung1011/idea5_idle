@@ -973,7 +973,7 @@ function timedLine(enc: Encounter) {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 12px 10px;
+  padding: 12px 12px 34px;
 }
 
 .title {

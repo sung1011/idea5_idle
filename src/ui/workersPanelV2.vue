@@ -2090,20 +2090,20 @@ onUnmounted(() => {
   align-self: stretch;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 1px;
   width: 100%;
   height: 100%;
   min-height: 100%;
   box-sizing: border-box;
-  padding: 2px 2px 16px;
+  padding: 5px 2px 24px;
   border-radius: 9px 0 0 9px;
 }
 
 .roster-v2:not(.sheet-ops) .station-name .sprite-station {
   display: block;
-  width: 42px;
-  height: 46px;
+  width: 34px;
+  height: 36px;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.52));
 }
 

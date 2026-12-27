@@ -374,6 +374,23 @@ watch(addToHomeChoiceNow, (choice) => {
       </div>
     </header>
 
+    <AppUpdateBubble
+      v-if="updateBubble && !settingsOpen"
+      :version="updateBubble.version"
+      :lines="updateBubble.lines"
+      :gap="updateBubble.gap"
+      :anchor="settingsBtn"
+      @close="dismissUpdateBubble"
+      @refresh="refreshToNewVersion"
+    />
+    <AddToHomeBubble
+      v-if="!updateBubble && !settingsOpen && (addToHomeBubbleOn || addToHomeFollow)"
+      :anchor="settingsBtn"
+      :guide="addToHomeFollow"
+      @close="closeAddToHomeBubble"
+      @add="onAddToHomeBubble"
+    />
+
     <main class="page" :class="tab">
       <WorkshopActivityBar v-if="tab === 'workshop'" />
       <WorkersPanelV2 v-if="tab === 'workshop'" />
@@ -448,22 +465,6 @@ watch(addToHomeChoiceNow, (choice) => {
 
     <CampSheet v-if="campSheetOpen" />
 
-    <AppUpdateBubble
-      v-if="updateBubble && !settingsOpen"
-      :version="updateBubble.version"
-      :lines="updateBubble.lines"
-      :gap="updateBubble.gap"
-      :anchor="settingsBtn"
-      @close="dismissUpdateBubble"
-      @refresh="refreshToNewVersion"
-    />
-    <AddToHomeBubble
-      v-if="!updateBubble && !settingsOpen && (addToHomeBubbleOn || addToHomeFollow)"
-      :anchor="settingsBtn"
-      :guide="addToHomeFollow"
-      @close="closeAddToHomeBubble"
-      @add="onAddToHomeBubble"
-    />
     <GuideQuestFloat :workshop="tab === 'workshop'" />
     <MessagePanel v-if="mailOpen" @close="mailOpen = false" />
     <SettingsPanel v-if="settingsOpen" @close="settingsOpen = false" />

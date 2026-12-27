@@ -188,7 +188,7 @@ function closeSheet() {
 }
 
 .tree {
-  padding: 12px 12px 10px;
+  padding: 12px 12px 34px;
 }
 
 p,
